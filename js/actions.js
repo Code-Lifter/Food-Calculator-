@@ -239,6 +239,18 @@ const actions = {
   'autofill': () => autoFill(),
   // 🎲 next to Auto-fill: the whole week laid out differently (see autoFill)
   'shuffle-week': () => autoFill({ shuffle: true }),
+  // 🔒 keep this slot's meal through Auto-fill and 🎲 Shuffle week (its portion is still re-fitted)
+  'toggle-lock': el => {
+    const key = `${el.dataset.day}|${el.dataset.slot}`;
+    const lock = !state.locks[key];
+    if (lock) state.locks[key] = true; else delete state.locks[key];
+    commit();
+    const m = mealById(state.plan[el.dataset.day][el.dataset.slot]);
+    const label = (MAIN_SLOTS.find(([s]) => s === el.dataset.slot) || [, el.dataset.slot])[1].toLowerCase();
+    toast(lock
+      ? `🔒 ${DAYS[el.dataset.day]} ${label} stays ${m ? m.name : 'as it is'} when you shuffle or auto-fill`
+      : `🔓 ${DAYS[el.dataset.day]} ${label} unlocked`, { undoable: true });
+  },
   // Two people: this slot on this day is each person's own meal (or back to the same meal for both,
   // in which case the other person gets the viewed person's meal on the next commit)
   'toggle-split': el => {
@@ -328,6 +340,7 @@ const actions = {
     day[el.dataset.slot] = '';
     delete day.sizes[el.dataset.slot];
     delete day.flex[el.dataset.slot];
+    delete state.locks[`${el.dataset.day}|${el.dataset.slot}`];
     commit();
   },
   'same-as-yesterday': el => {
@@ -467,6 +480,7 @@ const changeActions = {
     day[el.dataset.slot] = el.value;
     delete day.sizes[el.dataset.slot];
     delete day.flex[el.dataset.slot];
+    if (!el.value) delete state.locks[`${el.dataset.day}|${el.dataset.slot}`];
     commit();
   },
   'set-size': el => {
@@ -485,12 +499,12 @@ const changeActions = {
     if (el.value === '') return;
     const a = Number(el.dataset.day), b = Number(el.value);
     [state.plan[a], state.plan[b]] = [state.plan[b], state.plan[a]];
-    // "Own meal" marks travel with their day
-    MAIN_SLOTS.forEach(([slot]) => {
-      const ka = `${a}|${slot}`, kb = `${b}|${slot}`, wasA = state.split[ka], wasB = state.split[kb];
-      if (wasB) state.split[ka] = true; else delete state.split[ka];
-      if (wasA) state.split[kb] = true; else delete state.split[kb];
-    });
+    // "Own meal" and 🔒 marks travel with their day
+    MAIN_SLOTS.forEach(([slot]) => [state.split, state.locks].forEach(flags => {
+      const ka = `${a}|${slot}`, kb = `${b}|${slot}`, wasA = flags[ka], wasB = flags[kb];
+      if (wasB) flags[ka] = true; else delete flags[ka];
+      if (wasA) flags[kb] = true; else delete flags[kb];
+    }));
     commit();
     toast(`Swapped ${DAYS[a]} and ${DAYS[b]}`);
   },

@@ -221,6 +221,7 @@ function improveWeek({ mains = true } = {}) {
       const swapMains = mains === true || (mains === 'rescue'
         && who.some(i => withPerson(i, () => Math.abs(dayTotals(best[i].day, d).cals / state.daily.cals - 1) > 0.03)));
       if (swapMains) MAIN_SLOTS.forEach(([slot]) => {
+        if (isLocked(d, slot)) return;
         const holders = who.filter(i => slotsOf(i).includes(slot) && best[i].day[slot]);
         if (!holders.length) return;
         const together = !isSplit(d, slot) && holders.every(i => best[i].day[slot] === best[holders[0]].day[slot]);
@@ -265,6 +266,7 @@ function improveWeek({ mains = true } = {}) {
 // it has already offered for that slot, until it runs out and starts over.
 const rerollSeen = new Map();
 function rerollSlot(d, slot, idx = 0) {
+  if (slot !== 'snack' && isLocked(d, slot)) { toast('That meal is 🔒 locked — unlock it to re-roll'); return; }
   const day = state.plan[d];
   const target = state.daily.cals;
   const current = slot === 'snack' ? day.snacks[idx] : day[slot];
@@ -292,6 +294,30 @@ function rerollSlot(d, slot, idx = 0) {
   toast(`🎲 ${DAYS[d]} ${label}: ${pick.m.name}${target ? ' — portions re-fitted' : ''}`, { undoable: true });
 }
 
+// 🔒 Locked main slots (state.locks, household-wide like 👥/👤): Auto-fill, 🎲 Shuffle week and the swaps after them
+// keep the meal in that slot; its portion is still re-fitted. A lock on an empty slot does nothing.
+const isLocked = (d, slot) => state.locks[`${d}|${slot}`] === true;
+// { 'day|slot': { ids: [each person's meal there, or ''], split } } for the locked slots that hold a meal
+function lockedPicks() {
+  stashPerson();
+  const out = {};
+  Object.keys(state.locks).forEach(key => {
+    const [d, slot] = key.split('|');
+    const ids = state.people.map((_, i) => (slotsOf(i).includes(slot) && planOf(i)[d] && planOf(i)[d][slot]) || '');
+    if (ids.some(id => mealById(id))) out[key] = { ids: ids.map(id => (mealById(id) ? id : '')), split: isSplit(Number(d), slot) };
+  });
+  return out;
+}
+// The solved week's picks with person i's own locked meals put back
+function withLocked(picks, locked, i) {
+  const out = picks.map(day => ({ ...day }));
+  Object.entries(locked).forEach(([key, { ids }]) => {
+    const [d, slot] = key.split('|');
+    if (ids[i] && out[d]) out[d][slot] = ids[i];
+  });
+  return out;
+}
+
 const relaxedNote = relaxed => relaxed.length ? ` — couldn't meet every rule, so relaxed ${relaxed.join('; ')}` : '';
 
 // Your own meals across the week, sized to the day; only the repeat limit applies here.
@@ -308,6 +334,7 @@ function autoFill({ shuffle = false } = {}) {
   };
   // The person with the most meals a day has every slot anyone eats, so the week is solved as them
   const most = everyone().reduce((a, i) => (slotsOf(i).length > slotsOf(a).length ? i : a), state.person);
+  const locked = lockedPicks();
   const { plan, relaxed } = withPerson(most, () => {
     // Shared mains come from meals everyone eating that slot eats; if there are none, any meal, and
     // swapOutDislikes() below gives whoever won't eat it their own
@@ -316,19 +343,26 @@ function autoFill({ shuffle = false } = {}) {
       const liked = all.filter(m => everyone().filter(i => slotsOf(i).includes(slot)).every(i => eats(i, m)));
       return liked.length ? liked : all;
     };
-    const options = Object.fromEntries(mainSlots().map(([slot]) => [slot, forSlot(slot).map(m => ({
+    const option = (m, slot) => ({
       id: m.id, tags: mealTags(m), fit: fitFor(m, slot),
       batch: isBatchMeal(m), fridgeDays: fridgeDaysOf(m), freezes: freezesOf(m)
-    }))]));
-    return planWithRules(options, { maxRepeats: state.rules.maxRepeats });
+    });
+    const options = Object.fromEntries(mainSlots().map(([slot]) => [slot, forSlot(slot).map(m => option(m, slot))]));
+    // 🔒 slots keep this person's meal and count towards the repeat limit
+    const fixed = {};
+    Object.entries(locked).forEach(([key, { ids }]) => { const m = mealById(ids[most]); if (m) fixed[key] = option(m, key.split('|')[1]); });
+    return planWithRules(options, { maxRepeats: state.rules.maxRepeats }, fixed);
   });
   if (!plan) { toast('Could not fill the week — try fewer rules'); return; }
   const snacks = state.meals.filter(m => hasType(m, 'snack'));
   state.split = {};
-  everyone().forEach(i => withPerson(i, () => fillPlan(plan, state.daily.cals, snacks.filter(m => eats(i, m)))));
+  everyone().forEach(i => withPerson(i, () => fillPlan(withLocked(plan, locked, i), state.daily.cals, snacks.filter(m => eats(i, m)))));
+  // A locked 👤 Own slot stays each person's own
+  Object.entries(locked).forEach(([key, l]) => { if (l.split) state.split[key] = true; });
   swapOutDislikes();
   improveWeek({ mains: shuffle ? 'rescue' : true });
   commit();
   const done = shuffle ? '🎲 Week shuffled' : 'Week filled';
-  toast(`${done}${twoPeople() ? ' for both of you' : ''}${relaxed.length ? relaxedNote(relaxed) : shuffle ? ' — press again for another layout' : ' — tweak any day you like'}`, { undoable: true });
+  const kept = Object.keys(locked).length ? ` — kept ${plural(Object.keys(locked).length, 'locked meal')}` : '';
+  toast(`${done}${twoPeople() ? ' for both of you' : ''}${kept}${relaxed.length ? relaxedNote(relaxed) : shuffle ? ' — press again for another layout' : ' — tweak any day you like'}`, { undoable: true });
 }

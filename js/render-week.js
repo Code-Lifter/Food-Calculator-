@@ -190,8 +190,11 @@ function renderPlan() {
               ${day[slot] ? `<input type="number" min="0.25" max="3" step="0.05" value="${size}" data-action="set-size" data-day="${d}" data-slot="${slot}"
                 aria-label="${label} portions" title="Portions eaten"
                 class="w-16 shrink-0 bg-slate-900 border border-slate-700 rounded-lg px-1 py-1.5 text-sm text-slate-100 text-center focus:outline-none focus:border-brand">
-              <button data-action="reroll" data-day="${d}" data-slot="${slot}" title="Re-roll: swap in a different ${label.toLowerCase()} that fits the day" aria-label="Re-roll ${DAYS[d]} ${label}"
-                class="shrink-0 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg px-2 py-1.5 text-sm transition-colors">🎲</button>` : ''}
+              ${isLocked(d, slot) ? '' : `<button data-action="reroll" data-day="${d}" data-slot="${slot}" title="Re-roll: swap in a different ${label.toLowerCase()} that fits the day" aria-label="Re-roll ${DAYS[d]} ${label}"
+                class="shrink-0 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg px-2 py-1.5 text-sm transition-colors">🎲</button>`}
+              <button data-action="toggle-lock" data-day="${d}" data-slot="${slot}" aria-pressed="${isLocked(d, slot)}" aria-label="Lock ${DAYS[d]} ${label}"
+                title="${isLocked(d, slot) ? `Locked: Auto-fill and 🎲 Shuffle week keep this ${label.toLowerCase()} (the portion is still fitted). Press to unlock.` : `Lock this ${label.toLowerCase()} so Auto-fill and 🎲 Shuffle week keep it. The portion is still fitted to the day.`}"
+                class="shrink-0 rounded-lg px-2 py-1.5 text-sm border transition-colors ${isLocked(d, slot) ? 'bg-emerald-950/50 border-brand' : 'bg-slate-700 hover:bg-slate-600 border-slate-600 opacity-60 hover:opacity-100'}">${isLocked(d, slot) ? '🔒' : '🔓'}</button>` : ''}
             </div>
             ${(() => {
               const m = mealById(day[slot]);

@@ -50,7 +50,8 @@ function portionItems(meal, size = 1, flex = {}) {
   }).filter(p => p.raw > 0);
 }
 const portionItemText = p => `${p.food.name} ${fmt(p.raw)}g${p.cooked != null ? ` raw (≈${fmt(p.cooked)}g cooked)` : ''}`;
-// Batch meals: the 🔗 part is one box from the batch (its cooked weight), extras are added on the day
+// Batch meals: the 🔗 part is one box from the batch (`box` is its estimated weight, only used to tell whether there
+// is a box — boxes are shown as a share of the batch, see setBatchShares), extras are added on the day
 function portionParts(meal, size, flex) {
   const items = portionItems(meal, size, flex);
   // 🍱 make-ahead: the whole portion is in the box
@@ -66,7 +67,7 @@ const portionItemsHtml = (meal, size, flex, box = null) => {
     : box.place === 'freezer' ? ' · 🧊 from the freezer (thawed overnight)'
     : ` · <span class="text-amber-400">⚠ ${box.after} days after prep</span>`;
   const parts = [
-    ...(boxWeight ? [`📦 One box of ≈ <b class="text-slate-300">${fmtWeight(boxWeight)}</b> from the batch${where}`] : []),
+    ...(boxWeight ? [`📦 One box${box && box.share != null ? `: <b class="text-slate-300">${boxShareText(box)}</b>` : ' from the batch'}${where}`] : []),
     ...extras.map(p => `${boxWeight ? '+ ' : ''}${esc(p.food.name)} <b class="text-slate-300">${fmt(p.raw)}g</b>${p.cooked != null ? ` raw (≈${fmt(p.cooked)}g cooked)` : ''}`)
   ];
   return parts.length ? `<div class="text-xs text-slate-400">${parts.join(' · ')}</div>` : '';
@@ -104,10 +105,26 @@ function storagePlan() {
     const session = sessionFor(d);
     const after = d - preps[session];
     const place = after <= fridgeDaysOf(meal) ? 'fridge' : freezesOf(meal) ? 'freezer' : 'over';
-    boxes.push({ meal, d, key, label, size, flex, session, after, place, who, weight: portionParts(meal, size, flex).box || 0 });
+    boxes.push({ meal, d, key, label, size, flex, session, after, place, who });
   })));
+  setBatchShares(boxes);
   return { preps, boxes };
 }
+
+// Cooked weights can't be predicted well, so a box is given as its share of the cooked batch (`b.share`, 0–1):
+// weigh the whole batch once it's cooked and split it by these. A batch's share is its portions; a 🍱 make-ahead
+// box (each made with its own ↕ amounts) goes by its raw weight.
+function setBatchShares(boxes) {
+  boxGroups(boxes).forEach(g => {
+    const amount = b => (g.meal.prepAhead ? portionItems(g.meal, b.size, b.flex).reduce((s, p) => s + p.raw, 0) : b.size);
+    const total = g.boxes.reduce((s, b) => s + amount(b), 0);
+    g.boxes.forEach(b => { b.share = total > 0 ? amount(b) / total : 0; });
+  });
+}
+// "23%" of the batch; under 10% gets a decimal so small boxes still read differently
+const sharePct = share => `${share < 0.1 ? fmt1(share * 100) : fmt(share * 100)}%`;
+// "1.2 portions · 23% of the batch" (or "the whole batch")
+const boxShareText = b => `${+b.size.toFixed(2)} ${b.size === 1 ? 'portion' : 'portions'} · ${b.share >= 0.999 ? 'the whole batch' : `${sharePct(b.share)} of the batch`}`;
 // The viewed person's boxes by day and slot (or person `who`'s)
 const boxesBySlot = (boxes, who = state.person) => new Map(boxes.filter(b => b.who === who).map(b => [`${b.d}|${b.key}`, b]));
 // " (Sam)" after a box when two people's boxes are listed together
@@ -144,7 +161,7 @@ function boxContents({ meal, boxes }) {
     const items = (meal.prepAhead ? slotItems(meal, b.size, b.flex) : slotItems(meal, b.size).filter(p => p.mode === 'ratio'))
       .filter(p => p.food && p.grams > 0).map(p => ({ food: p.food, grams: p.grams })).sort((x, y) => y.grams - x.grams);
     const key = items.map(p => `${p.food.name}:${smallWeight(p.grams)}`).join('|');
-    if (!out.has(key)) out.set(key, { boxes: [], weight: b.weight, items });
+    if (!out.has(key)) out.set(key, { boxes: [], items });
     out.get(key).boxes.push(b);
   });
   return [...out.values()];
@@ -157,16 +174,16 @@ const smallWeight = g => (g < 10 ? `${fmt1(g)}g` : fmtWeight(g));
 // "≈ 1.2kg cooked" for foods that change weight when cooked (rice, pasta, meat), else ''
 const cookedNote = (food, grams) => { const k = cookedFactorOf(food); return k !== 1 ? `≈ ${fmtWeight(grams * k)} cooked` : ''; };
 
-// "2 boxes fridge (Mon, Tue) · 2 boxes freezer (Thu, Sat) — each ≈ 450g cooked"; weights go per day when they differ
+// "2 boxes fridge (Mon, Tue) · 2 boxes freezer (Thu, Sat) — each 25% of the batch"; shares go per day when they differ
 function boxPlacesText(boxes) {
-  const weights = [...new Set(boxes.map(b => fmtWeight(b.weight)))];
+  const shares = [...new Set(boxes.map(b => sharePct(b.share)))];
   const twice = d => boxes.filter(b => b.d === d && b.who === boxes[0].who).length > 1;
-  const when = b => `${shortDay(b.d)}${twice(b.d) ? ` ${b.label.toLowerCase()}` : ''}${whoTag(b)}${weights.length > 1 ? ` ≈${fmtWeight(b.weight)}` : ''}`;
+  const when = b => `${shortDay(b.d)}${twice(b.d) ? ` ${b.label.toLowerCase()}` : ''}${whoTag(b)}${shares.length > 1 ? ` ${sharePct(b.share)}` : ''}`;
   const parts = Object.entries(STORAGE_PLACES).map(([place, label]) => {
     const list = boxes.filter(b => b.place === place);
     return list.length ? `${plural(list.length, 'box', 'boxes')} ${label} (${list.map(when).join(', ')})` : '';
   }).filter(Boolean);
-  return `${parts.join(' · ')}${weights.length === 1 ? ` — each ≈ ${weights[0]} cooked` : ' — cooked weights'}`;
+  return `${parts.join(' · ')}${shares.length === 1 ? ` — each ${shares[0]} of the batch` : ' — share of the batch'}`;
 }
 
 // Evening reminders by the day they fall on: a frozen box moves to the fridge the night before it's eaten
@@ -202,11 +219,10 @@ function thawHtml(boxes, n) {
         const key = `thaw:${g.d}|${g.meal.id}`;
         const done = !!state.checked[key];
         const slots = g.boxes.map(b => `${b.label.toLowerCase()}${whoTag(b)}`).join(', ');
-        const weights = [...new Set(g.boxes.map(b => fmtWeight(b.weight)))];
         return `<label class="flex items-start gap-2 text-sm cursor-pointer">
           <input type="checkbox" data-action="toggle-check" data-id="${esc(key)}" ${done ? 'checked' : ''} class="w-5 h-5 mt-0.5 accent-emerald-400 shrink-0" aria-label="Moved ${esc(g.meal.name)} to the fridge">
           <span class="${done ? 'line-through text-slate-400' : 'text-slate-100'}">Move <b>${plural(g.boxes.length, 'box', 'boxes')} of ${esc(g.meal.name)}</b> to the fridge
-            <span class="block text-xs ${done ? 'text-slate-500' : 'text-sky-200/80'}">For ${DAYS[g.d]}'s ${slots}${weights.length === 1 ? ` · each ≈ ${weights[0]} cooked` : ''}</span></span>
+            <span class="block text-xs ${done ? 'text-slate-500' : 'text-sky-200/80'}">For ${DAYS[g.d]}'s ${slots}</span></span>
         </label>`;
       }).join('')}
     </div>`;

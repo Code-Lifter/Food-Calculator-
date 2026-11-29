@@ -68,7 +68,10 @@ function applyState(data) {
   // Sessions saved before step 5 have nothing at home
   state.stock = Object.fromEntries(Object.entries(data.stock && typeof data.stock === 'object' ? data.stock : {})
     .map(([id, g]) => [id, Math.round(Number(g))]).filter(([, g]) => g > 0));
-  state.split = Object.fromEntries(Object.entries(data.split && typeof data.split === 'object' ? data.split : {}).filter(([k, v]) => v === true && /^\d+\|\w+$/.test(k) && Number(k.split('|')[0]) < DAYS.length));
+  const dayFlags = x => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, v]) => v === true && /^\d+\|\w+$/.test(k) && Number(k.split('|')[0]) < DAYS.length));
+  state.dish = cleanDish(data.dish);
+  state.split = dayFlags(data.split);
+  state.locks = dayFlags(data.locks); // saves from before 🔒 have none
   state.viewDay = Number.isInteger(data.viewDay) && data.viewDay >= 0 && data.viewDay < DAYS.length ? data.viewDay : Math.max(0, todayIndex());
   // Food lists written by hand or by other tools are read too: duplicate ids keep the first one
   const seen = new Set();

@@ -19,7 +19,7 @@ function labelsHtml() {
       <b class="box-label-name">${esc(b.meal.name)}</b>
       ${twoPeople() ? `<span><b>For ${esc(personName(b.who))}</b></span>` : ''}
       <span>${DAYS[b.d]} · ${b.label} · ${planDate(b.d)}</span>
-      <span>≈ ${fmtWeight(b.weight)} cooked</span>
+      <span>${boxShareText(b)}</span>
       <span>Made ${planDate(preps[b.session])}${b.place === 'over' ? ' · ⚠ past its fridge life' : ''}</span>
     </div>`).join('');
 }
@@ -101,13 +101,15 @@ function prepMealsHtml(preps, boxes) {
               }).join('')}</ul>` : ''}
               <div class="space-y-1.5 pt-1">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">📦 In each box</p>
+                ${g.boxes.length > 1 ? '<p class="text-[11px] text-slate-400">Weigh the whole batch once it\'s cooked and type it in the calculator below. Leave out anything added on the day.</p>' : ''}
                 ${boxContents(g).map(c => `
                   <div class="text-xs bg-slate-950/50 border border-slate-700/50 rounded-md px-2.5 py-1.5">
                     <div class="font-semibold text-slate-200">${c.boxes.length > 1 ? `${c.boxes.length} boxes: ` : ''}${c.boxes.map(b => esc(boxWhere(b, g.boxes))).join(' · ')}
-                      <span class="font-normal text-slate-400">— ${c.boxes.length > 1 ? 'each ' : ''}≈ ${fmtWeight(c.weight)} cooked</span></div>
+                      <span class="font-normal text-brand">— ${c.boxes.length > 1 ? 'each ' : ''}${esc(boxShareText(c.boxes[0]))}</span></div>
                     <div class="text-slate-400 leading-relaxed">${c.items.map(p => `<b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}`).join(' · ')}</div>
                   </div>`).join('')}
               </div>
+              ${g.boxes.length > 1 ? dishHtml(g) : ''}
             </div>`;
           }).join('')}
         </div>

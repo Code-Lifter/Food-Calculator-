@@ -104,7 +104,7 @@ function setWeek(start, n) {
     // An every-day supplement stays every day; a picked set keeps the days still in the plan
     p.supplements.forEach(x => { x.days = x.days.length === oldN ? [...ALL_DAYS] : x.days.filter(d => d < n); });
   });
-  Object.keys(state.split).forEach(k => { if (Number(k.split('|')[0]) >= n) delete state.split[k]; });
+  [state.split, state.locks].forEach(flags => Object.keys(flags).forEach(k => { if (Number(k.split('|')[0]) >= n) delete flags[k]; }));
   if (n < 2) state.prep.mode = 'freezer';
   state.prep.second = Math.min(state.prep.second, lastSecondPrep());
   state.viewDay = Math.min(state.viewDay, n - 1);
@@ -116,6 +116,10 @@ function clearAllPlans() {
   stashPerson();
   state.people.forEach(p => { p.plan = emptyPlan(); });
   state.split = {};
+  state.locks = {};
+  // Weights and served ticks belong to the week that was cooked
+  state.dish = {};
+  Object.keys(state.checked).forEach(k => { if (k.startsWith('dish:')) delete state.checked[k]; });
   loadPerson(state.person);
 }
 

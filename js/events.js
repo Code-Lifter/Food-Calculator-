@@ -83,6 +83,12 @@ document.addEventListener('input', e => {
   updateStockRow(f.id);
 });
 
+// Dish-out calculator: grams per box follow the typed weight
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-dish]');
+  if (el) updateDish(el);
+});
+
 // Macro sliders: the label follows the thumb while dragging; the value is saved on release (change)
 document.addEventListener('input', e => {
   const el = e.target.closest('[data-action="set-lean"]');

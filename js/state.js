@@ -51,7 +51,9 @@ const defaultState = () => withPeople({
   viewDay: 0, // the day shown on phones in the week grid (set to today at start-up)
   rules: { ...DEFAULT_RULES },
   split: {}, // two people: { 'day|slot': true } where each eats their own main meal instead of the same one
+  locks: {}, // { 'day|slot': true } — 🔒 main meals Auto-fill and 🎲 Shuffle week keep (portions still re-fitted)
   stock: {}, // { foodId: grams already at home } — taken off the shopping list
+  dish: {}, // { 'session|mealId': { total, pot } } — cooked batch weights typed into the dish-out calculator (dish.js)
   macroLean: { protein: 0, carbs: 0, fat: 0 }, // how far auto-fill aims each macro off its target (−0.2 … +0.2)
   week: { start: 0, days: 7 }, // the plan starts on weekday `start` (Monday = 0) and runs `days` days (1–10)
   prep: { mode: 'freezer', second: 2 }, // 'freezer' = one prep day (the day before the plan) + freezer; 'two' = that and the evening of day `second`

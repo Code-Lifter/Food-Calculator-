@@ -40,10 +40,18 @@ const ruleMet = (def, count, target) => def.kind === 'min' ? count >= target : c
 // Fills each main slot from `options` ({ breakfast: [{ id, tags, fit, batch, fridgeDays, freezes }], ... }) so every rule in `rules` holds.
 // Greedy: each slot tries the candidate that best moves unmet quotas forward first, and only
 // backtracks when the rest of the week could no longer meet a rule. Gives up after `budget` steps.
-function solveWeek(options, rules, budget = 4000) {
-  const slots = [];
-  DAYS.forEach((_, d) => mainSlots().forEach(([slot]) => { if (options[slot] && options[slot].length) slots.push({ d, slot }); }));
+// `fixed` ({ 'day|slot': option }) are 🔒 locked slots: they keep that option and count towards the rules from the start.
+function solveWeek(options, rules, fixed = {}, budget = 4000) {
+  const slots = [], at = {};
+  DAYS.forEach((_, d) => mainSlots().forEach(([slot]) => {
+    if (fixed[`${d}|${slot}`] || (options[slot] && options[slot].length)) { at[`${d}|${slot}`] = slots.length; slots.push({ d, slot, lock: fixed[`${d}|${slot}`] }); }
+  }));
   const uses = {}, tagCount = {}, pick = [];
+  slots.forEach(({ lock }) => {
+    if (!lock) return;
+    uses[lock.id] = (uses[lock.id] || 0) + 1;
+    lock.tags.forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; });
+  });
   const tagRules = RULE_DEFS.filter(def => def.tag && rules[def.key] != null);
   const mins = tagRules.filter(def => def.kind === 'min');
   const maxes = tagRules.filter(def => def.kind === 'max');
@@ -54,7 +62,7 @@ function solveWeek(options, rules, budget = 4000) {
   // Could the slots from i onwards still meet every minimum and fit within the repeat cap?
   function feasible(i) {
     const left = {};
-    for (let j = i; j < slots.length; j++) left[slots[j].slot] = (left[slots[j].slot] || 0) + 1;
+    for (let j = i; j < slots.length; j++) if (!slots[j].lock) left[slots[j].slot] = (left[slots[j].slot] || 0) + 1;
     for (const [type, n] of Object.entries(left)) {
       if (options[type].reduce((s, o) => s + Math.max(0, cap - (uses[o.id] || 0)), 0) < n) return false;
     }
@@ -71,9 +79,11 @@ function solveWeek(options, rules, budget = 4000) {
   function place(i) {
     if (i === slots.length) return true;
     if (++steps > budget) return false;
-    const { d, slot } = slots[i];
+    const { d, slot, lock } = slots[i];
+    // A locked slot is already decided (and counted)
+    if (lock) { pick[i] = lock; return place(i + 1); }
     const remaining = slots.length - i;
-    const prev = d > 0 ? pick[i - mainSlots().filter(([s]) => options[s] && options[s].length).length] : null;
+    const prev = d > 0 && at[`${d - 1}|${slot}`] != null ? pick[at[`${d - 1}|${slot}`]] : null;
     const scored = options[slot]
       .filter(o => (uses[o.id] || 0) < cap && maxes.every(def => !o.tags.includes(def.tag) || (tagCount[def.tag] || 0) < rules[def.key]))
       .map(o => {
@@ -110,9 +120,9 @@ function solveWeek(options, rules, budget = 4000) {
 
 // Tries the rules as set; if no week fits, loosens them in RULE_DEFS order one step at a time,
 // then tightens earlier ones back as far as the later change allows. Returns the plan and what was relaxed.
-function planWithRules(options, rules) {
+function planWithRules(options, rules, fixed = {}) {
   const used = { ...rules };
-  let plan = solveWeek(options, used);
+  let plan = solveWeek(options, used, fixed);
   const loosened = [];
   for (const def of RULE_DEFS) {
     if (plan) break;
@@ -120,7 +130,7 @@ function planWithRules(options, rules) {
     const step = def.kind === 'max' ? 1 : -1;
     while (!plan && used[def.key] !== def.limit) {
       used[def.key] += step;
-      plan = solveWeek(options, used);
+      plan = solveWeek(options, used, fixed);
     }
     if (used[def.key] !== rules[def.key]) loosened.push(def);
   }
@@ -128,7 +138,7 @@ function planWithRules(options, rules) {
   loosened.slice(0, -1).forEach(def => {
     const step = def.kind === 'max' ? -1 : 1;
     while (used[def.key] !== rules[def.key]) {
-      const tighter = solveWeek(options, { ...used, [def.key]: used[def.key] + step });
+      const tighter = solveWeek(options, { ...used, [def.key]: used[def.key] + step }, fixed);
       if (!tighter) break;
       used[def.key] += step;
       plan = tighter;

@@ -83,7 +83,7 @@ function mealPlanText() {
       const batch = batchIngredients(g).map(p => `\n      - ${item(p)}`).join('');
       const perBox = boxContents(g).map(c => {
         const when = c.boxes.map(b => boxWhere(b, g.boxes)).join('; ');
-        const head = c.boxes.length > 1 ? `${c.boxes.length} boxes (${when}) — each ≈ ${fmtWeight(c.weight)} cooked` : `Box (${when}) — ≈ ${fmtWeight(c.weight)} cooked`;
+        const head = c.boxes.length > 1 ? `${c.boxes.length} boxes (${when}) — each ${boxShareText(c.boxes[0])}` : `Box (${when}) — ${boxShareText(c.boxes[0])}`;
         return `\n    ${head}:${c.items.map(p => `\n      - ${item(p)}`).join('')}`;
       }).join('');
       return `  ${g.meal.name} — ${plural(portions, 'portion')}, ${plural(g.boxes.length, 'box', 'boxes')}\n    Whole batch to cook:${batch}${perBox}`;
@@ -94,7 +94,7 @@ function mealPlanText() {
   // Each meal's line, then what to weigh out (the box from the batch and where it's kept, plus extras)
   const detail = (m, size = 1, flex = {}, b = null) => {
     const { box, extras } = portionParts(m, size, flex);
-    return (box ? `\n      - 1 box ≈ ${fmtWeight(box)} from the batch${b ? ` (${where(b)})` : ''}` : '') + extras.map(p => `\n      - ${box ? '+ ' : ''}${portionItemText(p)}`).join('');
+    return (box ? `\n      - 1 box${b ? `: ${boxShareText(b)} (${where(b)})` : ' from the batch'}` : '') + extras.map(p => `\n      - ${box ? '+ ' : ''}${portionItemText(p)}`).join('');
   };
   const daysOf = () => { const boxAt = boxesBySlot(boxes); return state.plan.map((day, d) => {
     const n = slot => { const m = mealById(day[slot]); return m ? portion(m, sizeOf(day, slot), flexOf(day, slot)) + detail(m, sizeOf(day, slot), flexOf(day, slot), boxAt.get(`${d}|${slot}`)) : '—'; };

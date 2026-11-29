@@ -31,6 +31,7 @@ async function decodeShare(code) {
 function planPayload() {
   const s = JSON.parse(snapshot());
   delete s.checked;
+  delete s.dish;
   delete s.stock; // what's in your cupboard isn't theirs
   const ids = new Set(s.foods.map(f => f.id));
   s.meals.forEach(m => m.items.forEach(i => { if (ids.has(i.foodId)) delete i.snap; }));

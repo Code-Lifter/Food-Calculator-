@@ -39,7 +39,8 @@ function swapOutDislikes() {
     state.plan.forEach((day, d) => {
       let cur = day, touched = false;
       mainSlots().forEach(([slot]) => {
-        if (!cur[slot] || eats(i, mealById(cur[slot]))) return;
+        // A 🔒 locked meal stays (it's flagged 👎 on the Week tab instead)
+        if (!cur[slot] || isLocked(d, slot) || eats(i, mealById(cur[slot]))) return;
         if (everyone().some(j => j !== i && slotsOf(j).includes(slot))) state.split[`${d}|${slot}`] = true;
         const best = bestFor(cur, d, slot);
         if (best) cur = best.day;
