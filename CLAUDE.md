@@ -53,7 +53,7 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 | `app.js` | `renderAll`, `showTab`, undo/redo, `commit` |
 | `edit.js` | `calculateTargets`, `addFood`, `removeFoods` |
 | `autofill.js` | `fitMains` (solves portion sizes + ↕ amounts for a day: linear model, coordinate descent, then rounding; calories weigh 30×; each macro aims at its target × (1 + `state.macroLean[k]`), the Week tab's Macro balance sliders, ±20%; outside ±`MACRO_RANGE` of the plain target a steep `RANGE_WEIGHT` cost pulls it back; protein over its aim counts lightly unless leaned down; `fitScore` uses `leanedDaily()`), `dayMiss`, `autoFill` → `improveWeek` (tries swapping meals/snacks, and adding up to 2 snacks, where that fits a day better), `rerollSlot` (🎲) |
-| `text-export.js` | `copyText`, `shopLists`, `shoppingText`, `mealPlanText` |
+| `text-export.js` | `copyText`, `shopLists`, `shoppingText`, `mealPlanText(only)` (everyone's, or one person's own copy) |
 | `share.js` | share links in the URL hash |
 | `section-json.js` | { } Add JSON beside + Add a food / + Create a meal: `openSectionJson(kind)`, `importSection` merges only foods (`mergeFoods`, same id or name updates) or meals (`mergeMeals`; ingredients resolve by `foodId` or food name, a `foods` list alongside is merged first) |
 | `json-boxes.js` | JSON import/export boxes, modal openers |

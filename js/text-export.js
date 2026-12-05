@@ -64,14 +64,24 @@ function shoppingText() {
   return body + (shop.priced ? `\n\nEstimated shop: ${money(shop.total)}` : '') + (supps.length ? `\n\nSUPPLEMENTS\n${supps.join('\n')}` : '');
 }
 
-function mealPlanText() {
-  const counts = mealCounts();
+// Portions as planned: "0.55 portions", not rounded to 0.6
+const portionsText = n => `${+n.toFixed(2)} ${+n.toFixed(2) === 1 ? 'portion' : 'portions'}`;
+
+// The plan as text: everyone's, or just person `only`'s (their meals, boxes, days and reminders). A person's own copy
+// leaves out the whole-batch recipes, which are cooked for both; box shares are still shares of that whole batch.
+function mealPlanText(only = null) {
+  const mine = only != null;
+  const counts = mine ? {} : mealCounts();
+  if (mine) allPlans().filter(p => p.who === only).forEach(({ plan, n }) => plan.forEach(day => dayPortions(day, n).forEach(({ meal, size }) => {
+    counts[meal.id] = (counts[meal.id] || 0) + size;
+  })));
   const meals = state.meals.filter(m => counts[m.id]).map(m => {
     const s = servingsOf(m);
-    const batch = s > 1 ? `, batch makes ${plural(s, 'portion')} (${plural(counts[m.id] / s, 'batch', 'batches')} needed)` : '';
-    return `${m.name} — ${plural(counts[m.id], 'portion')} this week, ${fmt(portionTotals(m).cals)} kcal each${batch}`;
+    const batch = !mine && s > 1 ? `, batch makes ${plural(s, 'portion')} (${plural(counts[m.id] / s, 'batch', 'batches')} needed)` : '';
+    return `${m.name} — ${portionsText(counts[m.id])} this week, ${fmt(portionTotals(m).cals)} kcal each${batch}`;
   });
-  const { preps, boxes } = storagePlan();
+  const { preps, boxes: allBoxes } = storagePlan();
+  const boxes = mine ? allBoxes.filter(b => b.who === only) : allBoxes; // shares are already set from every box
   const evenings = eveningReminders(boxes);
   const where = b => b.place === 'freezer' ? 'freezer, thawed overnight' : b.place === 'over' ? `⚠ ${b.after} days after prep, doesn't freeze` : 'fridge';
   // Each prep session: what each batch is boxed into and where the boxes go
@@ -86,11 +96,11 @@ function mealPlanText() {
         const head = c.boxes.length > 1 ? `${c.boxes.length} boxes (${when}) — each ${boxShareText(c.boxes[0])}` : `Box (${when}) — ${boxShareText(c.boxes[0])}`;
         return `\n    ${head}:${c.items.map(p => `\n      - ${item(p)}`).join('')}`;
       }).join('');
-      return `  ${g.meal.name} — ${plural(portions, 'portion')}, ${plural(g.boxes.length, 'box', 'boxes')}\n    Whole batch to cook:${batch}${perBox}`;
+      return `  ${g.meal.name} — ${portionsText(portions)}, ${plural(g.boxes.length, 'box', 'boxes')}${mine ? '' : `\n    Whole batch to cook:${batch}`}${perBox}`;
     });
-    return lines.length ? `${prepTitle(i, preps)}\n${lines.join('\n\n')}` : '';
+    return lines.length ? `${prepTitle(i, preps)}${mine ? '\n(amounts in each box are raw weights)' : ''}\n${lines.join('\n\n')}` : '';
   }).filter(Boolean);
-  const portion = (m, size = 1, flex = {}) => `${m.name} (${plural(size, 'portion')}, ${fmt(slotTotals(m, size, flex).cals)} kcal)`;
+  const portion = (m, size = 1, flex = {}) => `${m.name} (${portionsText(size)}, ${fmt(slotTotals(m, size, flex).cals)} kcal)`;
   // Each meal's line, then what to weigh out (the box from the batch and where it's kept, plus extras)
   const detail = (m, size = 1, flex = {}, b = null) => {
     const { box, extras } = portionParts(m, size, flex);
@@ -104,7 +114,7 @@ function mealPlanText() {
     return `${DAYS[d]} — ${fmt(dt.cals)} kcal (${macroLine(dt)})${mainSlots().map(([slot, label]) => `\n  ${label}: ${n(slot)}`).join('')}\n  Snacks:${snacks}${suppText(d)}${tonight}`;
   }); };
   // One section per person when two share the plan
-  const days = everyone().map(i => withPerson(i, () => (twoPeople() ? `=== ${personName(i).toUpperCase()} ===\n\n` : '') + daysOf().join('\n\n')));
-  return (meals.length ? `MEALS\n${meals.join('\n')}\n\n` : '') +
+  const days = (mine ? [only] : everyone()).map(i => withPerson(i, () => (twoPeople() && !mine ? `=== ${personName(i).toUpperCase()} ===\n\n` : '') + daysOf().join('\n\n')));
+  return (mine ? `${personName(only).toUpperCase()}'S MEAL PLAN\n\n` : '') + (meals.length ? `MEALS\n${meals.join('\n')}\n\n` : '') +
     (prepText.length ? `PREP & STORAGE\n${prepText.join('\n')}\n\n` : '') + days.join('\n\n');
 }

@@ -361,7 +361,12 @@ const actions = {
     toast('Week plan cleared', { undoable: true });
   },
   'copy-shopping': () => copyText(shoppingText(), 'Shopping list copied'),
-  'copy-meals': () => copyText(mealPlanText(), 'Meal plan copied'),
+  // Two people: data-person copies just that person's plan
+  'copy-meals': el => {
+    const i = el.dataset.person;
+    if (i == null) copyText(mealPlanText(), 'Meal plan copied');
+    else copyText(mealPlanText(Number(i)), `${personName(Number(i))}'s meal plan copied`);
+  },
   'share': () => { shareLink().catch(() => toast('Could not make a link')); },
   'dismiss-share': () => {
     incomingShare = null;

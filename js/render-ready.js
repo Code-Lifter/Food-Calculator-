@@ -297,7 +297,17 @@ function readyFold() {
   });
 }
 
+// "Copy meal plan", or with two people one button each plus one for both
+function renderCopyMeals() {
+  const button = (label, person) => `<button data-action="copy-meals"${person == null ? '' : ` data-person="${person}"`}
+    class="flex-1 min-w-0 break-words bg-slate-700 hover:bg-slate-600 border border-slate-600 text-slate-100 font-semibold py-2 px-3 rounded-lg transition-colors">${label}</button>`;
+  $('copy-meals-buttons').innerHTML = twoPeople()
+    ? everyone().map(i => button(`Copy ${esc(personName(i))}'s meal plan`, i)).join('') + button('Copy both meal plans')
+    : button('Copy meal plan');
+}
+
 function renderSummary() {
+  renderCopyMeals();
   const wt = weekly(), pt = planTotals();
   const { main, topUp } = shopLists();
   const { boxes } = storagePlan();
