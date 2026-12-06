@@ -208,7 +208,11 @@ function costCard() {
         ${cell('Per day', money(eaten / DAYS.length))}
         ${cell('Per meal', meals ? money(eaten / meals) : '—', meals ? `average of ${meals} meals & snacks` : 'plan your week first')}` : ''}
         ${supp.priced ? cell('💊 Supplements', money(supp.total), 'per week, on top of food') : ''}
+        ${shop.priced && budgetOn() ? cell('💷 Budget', money(state.budget), shop.total > state.budget
+          ? `<span class="text-rose-400 font-semibold">▲ ${money(shop.total - state.budget)} over</span>`
+          : `<span class="text-emerald-400 font-semibold">✓ ${money(state.budget - shop.total)} to spare</span>`) : ''}
       </div>
+      ${shop.priced && budgetOn() && shop.total > state.budget ? '<p class="text-xs text-rose-300">Over budget: Auto-fill on the Week tab swaps in cheaper meals where it can, or add what you already have on the At home tab.</p>' : ''}
       <p class="text-xs text-slate-400">Rough supermarket prices. The shop costs more than the food eaten because packs are whole — leftovers (oil, oats, peanut butter) carry into next week.${shop.priced < shop.items || unpriced ? ' Foods without a price are left out.' : ''}</p>
     </div>`;
 }
@@ -259,41 +263,44 @@ function personDayHtml(d, boxes) {
     </div>`;
 }
 
-// Every Ready card folds like the micronutrient card. Cards are built as before; this turns each top-level card
-// in #summary-content into a <details>: its heading row becomes the <summary> (buttons in it move into the body,
-// so clicking them doesn't fold the card) and the rest becomes the body. Open by default; what you fold stays
-// folded across redraws and visits (readyFolded, a per-browser view setting).
-function readyFold() {
-  [...$('summary-content').children].forEach(card => {
-    if (card.tagName !== 'DIV') return;
-    const h2 = card.querySelector('h2');
-    if (!h2) return;
-    let head = h2; // the heading, or the row it sits in
-    while (head.parentElement !== card) head = head.parentElement;
-    // Keyed by the heading without its changing parts: "📍 Today · Tuesday" → today, "Sam's week at a glance" → week at a glance
-    const key = h2.textContent.split('·')[0].replace(/^.*?'s /, '').replace(/[^a-z]/gi, '').toLowerCase().slice(0, 24);
-    const details = document.createElement('details');
-    details.className = `${card.className} ready-card`;
-    details.dataset.fold = key;
-    details.open = !readyFolded.has(key);
-    const summary = document.createElement('summary');
-    summary.innerHTML = '<span class="fold-arrow" aria-hidden="true">▸</span>';
-    const headWrap = document.createElement('div');
-    headWrap.className = 'fold-head';
-    summary.appendChild(headWrap);
-    const body = document.createElement('div');
-    body.className = 'space-y-3 mt-3';
-    const buttons = [...head.querySelectorAll('button')];
-    headWrap.appendChild(head);
-    while (card.firstChild) body.appendChild(card.firstChild);
-    if (buttons.length) {
-      const row = document.createElement('div');
-      row.className = 'flex flex-wrap gap-2';
-      buttons.forEach(b => row.appendChild(b));
-      body.prepend(row);
-    }
-    details.append(summary, body);
-    card.replaceWith(details);
+// The Ready tab shows one card at a time, picked from a row of pills above them (or every card, with "All").
+// Cards are built as before; this keys each top-level card in #summary-content by its heading and adds the pills.
+// The pill you pick is remembered in this browser (readyPane). Printing shows every card (styles.css).
+const READY_PILLS = {
+  today: '📍 Today', weekataglance: '📊 Week', micro: '🥗 Micros', shoppinglist: '🛒 Shopping', cost: '💷 Cost',
+  boxesstorage: '📦 Boxes', cookingplan: '👩‍🍳 Cooking', mealssnacks: '🍽️ Meals', daybyday: '📅 Day by day'
+};
+// "📍 Today · Tuesday" → today, "Sam's week at a glance" → weekataglance, "📅 Day by day — what to eat" → daybyday
+const readyKey = card => {
+  if (card.id === 'micro-card') return 'micro';
+  const h2 = card.querySelector('h2');
+  return h2 ? h2.textContent.split(/[·—]/)[0].replace(/^(.*?'s|your) /i, '').replace(/[^a-z]/gi, '').toLowerCase().slice(0, 24) : '';
+};
+function readyPanes() {
+  const box = $('summary-content');
+  const cards = [...box.children].filter(c => (c.dataset.pane = readyKey(c)));
+  if (!cards.length) return;
+  const keys = cards.map(c => c.dataset.pane);
+  if (readyPane !== 'all' && !keys.includes(readyPane)) readyPane = keys[0];
+  const pill = (key, label) => `<button type="button" role="tab" data-action="ready-pane" data-value="${key}"
+    class="ready-pill shrink-0 px-3 py-1.5 rounded-full border text-sm font-semibold whitespace-nowrap transition-colors">${label}</button>`;
+  const micro = $('micro-card');
+  if (micro) micro.open = true; // shown on its own pill, so always open
+  box.insertAdjacentHTML('afterbegin', `
+    <nav id="ready-pills" role="tablist" aria-label="Ready sections" class="no-print flex gap-1.5 overflow-x-auto sm:flex-wrap pb-1 -mx-1 px-1">
+      ${cards.map(c => pill(c.dataset.pane, READY_PILLS[c.dataset.pane] || esc(c.querySelector('h2')?.textContent || 'Card'))).join('')}
+      ${pill('all', '☰ All')}
+    </nav>`);
+  showReadyPane(readyPane, { remember: false });
+}
+function showReadyPane(key, { remember = true } = {}) {
+  readyPane = key;
+  if (remember) try { localStorage.setItem('ready_pane', key); } catch (e) {}
+  document.querySelectorAll('#summary-content > [data-pane]').forEach(c => { c.hidden = key !== 'all' && c.dataset.pane !== key; });
+  document.querySelectorAll('#ready-pills .ready-pill').forEach(b => {
+    const on = b.dataset.value === key;
+    b.setAttribute('aria-selected', on);
+    if (on && remember) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 }
 
@@ -392,5 +399,5 @@ function renderSummary() {
           </div>`).join('')}
       </div>
     </div>`;
-  readyFold();
+  readyPanes();
 }

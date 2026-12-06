@@ -99,11 +99,15 @@ details.micro-fold > summary:hover { color: #e2e8f0; }
 details.micro-fold[open] > summary .fold-arrow { transform: rotate(90deg); }
 .fold-arrow { display: inline-block; transition: transform .15s; }
 
-/* Ready tab: every card folds like the micronutrient card (readyFold in render-ready.js) */
-details.ready-card > summary { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none; list-style: none; }
-details.ready-card > summary::-webkit-details-marker { display: none; }
-details.ready-card > summary > .fold-arrow { color: #94a3b8; font-size: 1.1rem; line-height: 1; flex-shrink: 0; width: 1rem; text-align: center; }
-details.ready-card[open] > summary > .fold-arrow { transform: rotate(90deg); }
-details.ready-card > summary > .fold-head { flex: 1; min-width: 0; }
-details.ready-card:not([open]) > summary { opacity: 0.9; }
-details.ready-card > summary:hover .fold-arrow { color: #e2e8f0; }
+/* Ready tab: a pill per card, one card showing at a time (readyPanes in render-ready.js) */
+.ready-pill { border-color: #334155; background: #0f172a; color: #94a3b8; }
+.ready-pill:hover { border-color: #64748b; color: #e2e8f0; }
+.ready-pill[aria-selected="true"] { border-color: #10b981; background: rgba(16, 185, 129, 0.15); color: #a7f3d0; }
+#ready-pills { scrollbar-width: none; }
+#ready-pills::-webkit-scrollbar { display: none; }
+/* The micronutrient card has its own pill, so its heading no longer folds it */
+#micro-card > summary { list-style: none; pointer-events: none; }
+#micro-card > summary::-webkit-details-marker { display: none; }
+#micro-card > summary > .fold-arrow { display: none; }
+#summary-content > [data-pane][hidden] { display: none !important; }
+@media print { #summary-content > [data-pane][hidden] { display: block !important; } }

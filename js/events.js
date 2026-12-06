@@ -157,7 +157,7 @@ window.addEventListener('beforeprint', () => {
 window.addEventListener('afterprint', () => {
   document.body.classList.remove('printing-labels');
   // Toggle events from opening the cards arrive after this, so wait for them before listening again
-  setTimeout(() => { printOpening = false; if (state.tab === 'summary') renderSummary(); }, 0); // back to how the cards were folded
+  setTimeout(() => { printOpening = false; if (state.tab === 'summary') renderSummary(); }, 0); // back to one card at a time
 });
 
 // Ctrl/⌘+Z and Ctrl/⌘+Shift+Z (or Ctrl+Y); text fields keep their own typing undo
@@ -207,8 +207,4 @@ let printOpening = false; // while printing, every card is opened; that isn't th
 document.addEventListener('toggle', e => {
   if (printOpening) return;
   if (e.target.id === 'micro-card') microCardOpen = e.target.open;
-  const key = e.target.dataset && e.target.dataset.fold;
-  if (!key) return;
-  if (e.target.open) readyFolded.delete(key); else readyFolded.add(key);
-  try { localStorage.setItem('ready_folded', JSON.stringify([...readyFolded])); } catch (err) {}
 }, true);

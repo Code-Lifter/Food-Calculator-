@@ -10,7 +10,11 @@ function renderStatus() {
     </div>`;
   $('status-bar').innerHTML =
     cell('Week target', wt.cals ? `${fmt(wt.cals)} kcal` : '—', 'text-slate-100') +
-    (shop.priced ? cell('Shop estimate', money(shop.total), 'text-slate-100') : cell('Pantry', plural(state.foods.length, 'food'), 'text-slate-100')) +
+    (shop.priced
+      ? budgetOn()
+        ? cell(`Shop / ${money(state.budget)} cap`, money(shop.total), shop.total > state.budget ? 'text-rose-400' : 'text-emerald-400', shop.total > state.budget ? '<span aria-hidden="true">▲</span><span class="sr-only">over budget: </span> ' : '')
+        : cell('Shop estimate', money(shop.total), 'text-slate-100')
+      : cell('Pantry', plural(state.foods.length, 'food'), 'text-slate-100')) +
     cell('Planned', `${fmt(pt.cals)} kcal`, statusColor(pt.cals, wt.cals), statusMark(pt.cals, wt.cals)) +
     cell('Protein planned', wt.protein ? `${fmt(pt.protein)} / ${fmt(wt.protein)}g` : `${fmt(pt.protein)}g`, statusColor(pt.protein, wt.protein), statusMark(pt.protein, wt.protein)) +
     sugarCell(cell);
@@ -42,13 +46,14 @@ function renderTabs() {
 
 function renderStats() {
   const s = state.stats;
-  const on = 'bg-emerald-500/10 border-emerald-500 text-emerald-400';
   const off = 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white';
   document.querySelectorAll('.gender-btn').forEach(b => {
-    b.className = `gender-btn py-2 rounded-lg border font-bold transition-colors ${b.dataset.value === s.gender ? on : off}`;
+    b.className = `gender-btn px-3 py-1 rounded-md transition-colors ${b.dataset.value === s.gender ? 'bg-emerald-500 text-slate-900' : 'text-slate-400 hover:text-white'}`;
+    b.setAttribute('aria-pressed', b.dataset.value === s.gender);
   });
   document.querySelectorAll('.goal-btn').forEach(b => {
-    b.className = `goal-btn py-2 rounded-lg border font-bold text-sm transition-colors ${b.dataset.value === s.goal ? 'bg-emerald-500 border-emerald-500 text-slate-900' : off}`;
+    b.className = `goal-btn py-1.5 rounded-lg border font-bold text-sm transition-colors ${b.dataset.value === s.goal ? 'bg-emerald-500 border-emerald-500 text-slate-900' : off}`;
+    b.setAttribute('aria-pressed', b.dataset.value === s.goal);
   });
   document.querySelectorAll('.unit-btn').forEach(b => {
     b.className = `unit-btn px-3 py-1 rounded-md transition-colors ${b.dataset.value === s.unit ? 'bg-emerald-500 text-slate-900' : 'text-slate-400 hover:text-white'}`;

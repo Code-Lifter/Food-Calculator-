@@ -23,12 +23,12 @@ const RULE_DEFS = [
 const DEFAULT_RULES = { maxRepeats: 2 };
 
 // `sizes` holds portions eaten per main slot when it isn't 1 (e.g. { dinner: 1.1 })
-const MEAL_SEARCH_AT = 20; // from this many meals, week slots use a search box instead of a dropdown
 // Where today falls in the plan: days since the plan's start weekday (0–6), or -1 when today is past the plan
 const todayPos = () => ((new Date().getDay() + 6) % 7 - state.week.start + 7) % 7;
 const todayIndex = () => todayPos() < DAYS.length ? todayPos() : -1;
 const cloneDay = day => JSON.parse(JSON.stringify(day));
 
+// `override: true` (⚡) lets the fitter change ingredient amounts that day, not just portion sizes (fitMains)
 const emptyDay = () => ({ breakfast: '', lunch: '', dinner: '', meal4: '', meal5: '', meal6: '', snacks: [], sizes: {}, flex: {} });
 const emptyPlan = () => DAYS.map(emptyDay);
 const emptyDraft = () => ({ id: null, items: [] });
@@ -52,7 +52,8 @@ const defaultState = () => withPeople({
   rules: { ...DEFAULT_RULES },
   split: {}, // two people: { 'day|slot': true } where each eats their own main meal instead of the same one
   locks: {}, // { 'day|slot': true } — 🔒 main meals Auto-fill and 🎲 Shuffle week keep (portions still re-fitted)
-  stock: {}, // { foodId: grams already at home } — taken off the shopping list
+  stock: {}, // { foodId: grams already at home } — taken off the shopping list; fresh food here is 🥬 used up first
+  budget: 0, // 💷 the most to spend on the shop (0 = no cap); Auto-fill leans to cheaper meals to stay under it
   dish: {}, // { 'session|mealId': { total, pot } } — cooked batch weights typed into the dish-out calculator (dish.js)
   macroLean: { protein: 0, carbs: 0, fat: 0 }, // how far auto-fill aims each macro off its target (−0.2 … +0.2)
   week: { start: 0, days: 7 }, // the plan starts on weekday `start` (Monday = 0) and runs `days` days (1–10)
@@ -76,8 +77,8 @@ let eraseTimer = null;
 let pantryQuery = ''; // view-only: the pantry search box
 let editingFoodId = null; // the food modal edits this food in place instead of adding one
 let editingSuppId = null;
-// view-only: Ready cards you've folded (by heading), remembered in this browser
-const readyFolded = new Set((() => { try { return JSON.parse(localStorage.getItem('ready_folded') || '[]'); } catch (e) { return []; } })());
+// view-only: the Ready tab's pill showing (a card's key, or 'all'), remembered in this browser
+let readyPane = (() => { try { return localStorage.getItem('ready_pane') || 'today'; } catch (e) { return 'today'; } })();
 let microCardOpen = false; // view-only: the Ready tab's micronutrient card stays open across re-renders
 let microView = 'avg'; // view-only: the micronutrient card shows the daily average ('avg') or the week total ('week')
 const openMicroDays = new Set(); // Week tab days showing their 🥗 nutrients

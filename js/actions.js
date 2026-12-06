@@ -183,6 +183,7 @@ const actions = {
     toast(`Deleted ${x.name}`, { undoable: true });
   },
   // View-only, like the day picker: not saved, not an undo step
+  'ready-pane': el => showReadyPane(el.dataset.value),
   'set-micro-view': el => { microView = el.dataset.value; renderSummary(); },
   'toggle-day-micros': el => {
     const d = Number(el.dataset.day);
@@ -231,6 +232,41 @@ const actions = {
     if (draft.id === id) draft.id = null;
     commit();
     toast(`Deleted ${meal ? meal.name : 'meal'}`, { undoable: true });
+  },
+  // The meal picker pop-up (meal-picker.js)
+  'open-picker': el => openMealPicker(Number(el.dataset.day), el.dataset.slot, el.dataset.idx != null ? Number(el.dataset.idx) : null),
+  'pick-meal': el => pickMeal(el.dataset.id),
+  'clear-picked': clearPicked,
+  'close-meal-pick': () => $('meal-pick-modal').close(),
+  // ⚡ Override: this day's ingredient amounts can move too (fitMains); off goes back to the recipes
+  'toggle-override': el => {
+    const d = Number(el.dataset.day);
+    const day = state.plan[d];
+    const on = !day.override;
+    if (on) day.override = true; else { delete day.override; day.flex = {}; }
+    const fitted = state.daily.cals ? fitMains(day, state.daily.cals, d) : false;
+    commit();
+    toast(on
+      ? `⚡ ${DAYS[d]}: ingredient amounts adjusted to fit your macros${fitted ? '' : ' — set your calories in step 1 and pick some meals first'}`
+      : `${DAYS[d]}: back to the recipes${fitted ? ', portions re-fitted' : ''}`, { undoable: true });
+  },
+  // 🥬 Use it up (At home tab): fresh food in the house that the plan should use
+  'use-up-add': () => {
+    const f = foodById(useUpPicked);
+    const grams = parseFloat($('use-up-grams').value);
+    if (!f) { toast('Search for a fresh food and pick it from the list'); $('use-up-search').focus(); return; }
+    if (!(grams > 0)) { toast(`How much ${f.name} have you got?`); $('use-up-grams').focus(); return; }
+    const u = countUnit(f);
+    state.stock[f.id] = Math.round(grams * (u && $('use-up-grams').dataset.count === '1' ? u.grams : 1));
+    useUpPicked = null;
+    commit();
+    toast(`🥬 ${f.name} added — Auto-fill will try to use it up`, { undoable: true });
+  },
+  'use-up-remove': el => {
+    const f = stockFood(el.dataset.id);
+    if (!f) return;
+    delete state.stock[f.id];
+    commit();
   },
   'remove-snack': el => {
     state.plan[el.dataset.day].snacks.splice(Number(el.dataset.idx), 1);
@@ -480,24 +516,22 @@ const changeActions = {
     }
     renderMeals();
   },
-  'set-slot': el => {
-    const day = state.plan[el.dataset.day];
-    day[el.dataset.slot] = el.value;
-    delete day.sizes[el.dataset.slot];
-    delete day.flex[el.dataset.slot];
-    if (!el.value) delete state.locks[`${el.dataset.day}|${el.dataset.slot}`];
+  'set-budget': el => {
+    const n = parseFloat(el.value);
+    state.budget = n > 0 ? Math.round(n * 100) / 100 : 0;
     commit();
+    toast(state.budget ? `💷 Budget set to ${money(state.budget)} — Auto-fill and 🎲 now lean to cheaper meals` : 'No budget cap', { undoable: true });
   },
   'set-size': el => {
     const day = state.plan[el.dataset.day];
     const size = Math.min(3, Math.max(0.25, parseFloat(el.value) || 1));
     if (size === 1) delete day.sizes[el.dataset.slot];
     else day.sizes[el.dataset.slot] = size;
-    commit();
-  },
-  'add-snack': el => {
-    const day = state.plan[el.dataset.day];
-    if (el.value && day.snacks.length < MAX_SNACKS) day.snacks.push(el.value);
+    // ⚡ Override amounts were for the old size: back to the recipe at the new size (↕ picks stay)
+    if (day.override && day.flex[el.dataset.slot]) {
+      const m = mealById(day[el.dataset.slot]);
+      if (m) m.items.forEach(i => { if (modeOf(i) !== 'range') delete day.flex[el.dataset.slot][i.foodId]; });
+    }
     commit();
   },
   'swap-day': el => {

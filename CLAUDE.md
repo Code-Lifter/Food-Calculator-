@@ -6,7 +6,7 @@ Open `index.html` in a browser to run the app. It works straight from disk (`fil
 index.html          page markup: tabs, panels, dialogs; loads everything below
 css/styles.css      the few non-Tailwind styles (number inputs, print, box labels)
 js/tailwind-config.js
-js/*.js             the app, split by job (28 files, see "Code map")
+js/*.js             the app, split by job (34 files, see "Code map")
 ```
 
 ## Stack
@@ -43,8 +43,8 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 | `render-meals.js` | step 3: meal builder + meal cards (`renderMeals`) |
 | `people.js` | one or two people (`state.people`, viewed one = `state.person`): `stashPerson`/`loadPerson`/`withPerson(i, fn)`, `viewPerson`, `syncPartners` (mirrors main meals to the other person on every commit), `allPlans`, `allSupplements`, `renderPersonBar`, `renderPeople` |
 | `dislikes.js` | two people: 👎 foods/meals a person won't eat (`state.people[i].dislikes = { foods, meals }`, string ids). `eats(i, m)`/`wontEat(i, m)` (a meal is off if marked or if it has a marked food), `swapOutDislikes()`, `dislikeButtons`, `dislikeNote`, `dislikeTag`. All no-ops with one person |
-| `render-stock.js` | step 5, At home: `renderStock` — what's already in the house per food (`state.stock`, grams; counted foods typed as a count via `countUnit`). Typing updates only its row (`updateStockRow`) so the cursor stays; `shopLists()` subtracts it (main shop first, then the top-up). Cleared by Start a New Week; left out of share links |
-| `render-week.js` | step 4: rules card, `renderMacroLean` (Macro balance sliders → `state.macroLean`) + `renderPlan` |
+| `render-stock.js` | step 5, At home: `renderStock` — what's already in the house per food (`state.stock`, grams; counted foods typed as a count via `countUnit`). Typing updates only its row (`updateStockRow`) so the cursor stays; `shopLists()` subtracts it (main shop first, then the top-up). Cleared by Start a New Week; left out of share links. Also `renderUseUp`: the 🥬 Use it up card, where any perishable pantry food can be added to `state.stock` even if the plan doesn't need it yet |
+| `render-week.js` | step 4: rules card (with `budgetCardHtml`), `renderMacroLean` (Macro balance sliders → `state.macroLean`) + `renderPlan`. Each slot (snacks too) is a button that opens the meal picker; `amountsLine` shows ↕ picks and ⚡ override amounts; `dayIsOff` shows the Override hint |
 | `storage.js` | `batchIngredients(group)` (what one prep session's batch of a meal is made from; used by the cooking plan, Boxes & storage's per-meal lists and the copied PREP & STORAGE notes), `boxContents(group)` (each box's share of every ingredient, identical boxes grouped; on the Boxes & storage card and in the copied notes; labelled by `boxWhere`), `smallWeight`, `cookedNote`, `cookingSessions`, `portionParts`, `isBatchMeal`, `storagePlan`, `eveningReminders`, `thawHtml`, `noThawNote` |
 | `render-ready.js` | step 6: labels, storage/cooking/today/cost cards, `renderSummary` |
 | `micro-display.js` | `microTone`, `microRows`, `microCard`, per-day nutrients |
@@ -53,9 +53,11 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 | `app.js` | `renderAll`, `showTab`, undo/redo, `commit` |
 | `edit.js` | `calculateTargets`, `addFood`, `removeFoods` |
 | `autofill.js` | `fitMains` (solves portion sizes + ↕ amounts for a day: linear model, coordinate descent, then rounding; calories weigh 30×; each macro aims at its target × (1 + `state.macroLean[k]`), the Week tab's Macro balance sliders, ±20%; outside ±`MACRO_RANGE` of the plain target a steep `RANGE_WEIGHT` cost pulls it back; protein over its aim counts lightly unless leaned down; `fitScore` uses `leanedDaily()`), `dayMiss`, `autoFill` → `improveWeek` (tries swapping meals/snacks, and adding up to 2 snacks, where that fits a day better), `rerollSlot` (🎲) |
+| `budget.js` | 💷 budget (`state.budget`): `buyCost` (a portion's price, food at home free), `budgetFit` (added to auto-fill's fit), `trimToBudget` (after Auto-fill, swaps mains to cheaper ones while the shop is over the cap), `budgetCardHtml`. 🥬 use it up: `isPerishable` (produce, meat & fish, dairy or short-life), `useUpBonus`; `mealPull(m)` combines both for 🎲, `improveWeek` and the picker |
+| `meal-picker.js` | the meal picker dialog (`#meal-pick-modal`): `openMealPicker(d, slot, idx)` (idx = snack to change, null adds), rows best fit first via `trySwap`, meals ticked for the slot then other mains; `pickMeal` re-fits the day |
 | `text-export.js` | `copyText`, `shopLists`, `shoppingText`, `mealPlanText(only)` (everyone's, or one person's own copy) |
 | `share.js` | share links in the URL hash |
-| `section-json.js` | { } Add JSON beside + Add a food / + Create a meal: `openSectionJson(kind)`, `importSection` merges only foods (`mergeFoods`, same id or name updates) or meals (`mergeMeals`; ingredients resolve by `foodId` or food name, a `foods` list alongside is merged first) |
+| `section-json.js` | { } Add JSON beside + Add a food / + Create a meal / + Add supplement: `openSectionJson(kind)` (text in `SECTION_JSON`), `importSection` merges only foods (`mergeFoods`, same id or name updates), meals (`mergeMeals`; ingredients resolve by `foodId` or food name, a `foods` list alongside is merged first, a `supplements` list too) or supplements (`mergeSupplements`, to the viewed person) |
 | `json-boxes.js` | JSON import/export boxes, modal openers |
 | `actions.js` | `actions` (buttons) and `changeActions` (inputs) by `data-action` name |
 | `events.js` | event wiring (clicks, inputs, keys, forms) |
@@ -69,6 +71,9 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 - Escape any user text going into HTML with `esc()`.
 
 ## Data model notes
+- **Meal types are a loose rule.** Any main meal (`isMainMeal`: ticked for anything but snack) can fill any main slot; `suits(m, slot)` is the filter everywhere (auto-fill, `bestFor`, `improveWeek`, 🎲, `trimToBudget`, the picker). A meal not ticked for the slot (`typeOff`) costs `TYPE_OFF_FIT` in auto-fill's choice and goes through `typedMiss` when judged by fit. Snacks stay snack-only.
+- **⚡ Override** (`day.override`, per person per day): `fitMains` first fits the day the usual way, then lets ingredients move ½×–1¾× from there (`OVERRIDE_*`). A meal cooked fresh has every ingredient moved (its 🔗 amounts go in `day.flex` and win over the size); a batch meal keeps its batch and only its 📌 extras move. `slotItems` reads those `flex` amounts. Turning it off clears `flex` and re-fits; changing a portion size drops that slot's override amounts.
+- **💷 Budget** (`state.budget`, household, 0 = none) is compared with `shopCost()` (whole packs, less what's at home). It steers, it doesn't forbid: a week can still be over, and the toast, status bar, Week rules card and Ready cost card say by how much.
 - **The plan isn't fixed to Monday–Sunday.** `state.week = { start, days }` (household-wide, set in step 1's Prep Week card): the plan starts on weekday `start` (Monday = 0) and runs `days` days (1–10). `DAYS` and `ALL_DAYS` are filled **in place** by `setWeekShape()` (called from `applyState` and `setWeek`), so loop with `DAYS.map`/`DAYS.length`, never 7. Day `d`'s real weekday is `weekdayOf(d)`; short names go through `dayShort(d)` (past day 7 names repeat: "Monday (2)", "Mon 2"); the prep day before the plan (d = −1) is `prepDayName()`. `todayIndex()` is −1 when today falls after a short plan. `setWeek()` (people.js) resizes everyone's plan by position and keeps every-day supplements every day.
 - Foods store nutrition **per 100 g**: `cals` (always kcal internally; kJ is display only), `protein`, `carbs`, `fat`, `fibre`, and optional `micros` ({ key: number }).
 - A missing micronutrient key means **unknown, not zero**. `cleanMicros()` keeps only real numbers. The nutrient list is `NUTRIENTS`, grouped by `NUTRIENT_GROUPS`.
@@ -95,7 +100,7 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 - Food and meal cards share `.macro-tiles` (kcal / protein / carbs / fat), `.chip` (+ `chip-brand`, `chip-sky`, `chip-muted`) for facts, and `details.micro-fold` for anything folded away (a food's vitamins and minerals, the Week tab's how-it-works text).
 
 ## Ready tab folding and labels
-- `readyFold()` runs at the end of `renderSummary()` and turns each top-level card in `#summary-content` into `<details class="ready-card">`: the heading row becomes the `<summary>`, and any buttons in it move into the body. The key is the heading text without its changing parts (`data-fold`). Folded keys live in `readyFolded`, saved to `localStorage['ready_folded']` (a per-browser view setting, not in state or undo). Printing opens every card (`beforeprint`, with `printOpening` so it isn't remembered), then `afterprint` restores the folds.
+- `readyPanes()` runs at the end of `renderSummary()`: it keys each top-level card in `#summary-content` by its heading (`data-pane`; the micronutrient card is `micro`), adds the `#ready-pills` pill menu above them (labels in `READY_PILLS`, plus ☰ All) and shows one card at a time with `hidden`. `showReadyPane(key)` switches without re-rendering. The pill picked lives in `readyPane`, saved to `localStorage['ready_pane']` (per-browser view setting, not in state or undo). Printing shows every card (styles.css).
 - Box labels: `fitLabels(n)` picks the biggest square, 50 mm down to 25 mm, that puts all n labels on one page (186 × 255 mm printable, 2 mm gaps). It sets `--label` and `--k` on `#labels-sheet`, and the CSS scales text and padding by `--k`. More than ~60 labels still spill onto a second page at 25 mm.
 
 ## Two people (people.js)

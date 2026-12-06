@@ -22,6 +22,14 @@ const SPLIT = { breakfast: 0.25, lunch: 0.30, dinner: 0.35, snack: 0.10 };
 // Meals saved before multi-type only have `type`.
 const typesOf = m => (Array.isArray(m.types) && m.types.length ? m.types : [m.type]);
 const hasType = (m, type) => EXTRA_SLOTS.includes(type) ? typesOf(m).some(t => t !== 'snack') : typesOf(m).includes(type);
+// Breakfast, lunch and dinner are a loose rule: any main meal (one ticked for anything but snack) can fill any
+// main slot. A meal ticked for that slot is preferred; one that isn't costs a little extra when choosing.
+const isMainMeal = m => typesOf(m).some(t => t !== 'snack');
+const suits = (m, slot) => (slot === 'snack' ? hasType(m, 'snack') : isMainMeal(m));
+const typeOff = (m, slot) => slot !== 'snack' && !hasType(m, slot);
+const TYPE_OFF_FIT = 0.5; // added to fitScore (auto-fill's choice) for a meal not ticked for the slot
+// The same preference when choosing by how well a day fits: a meal not ticked for the slot has to fit clearly better
+const typedMiss = (miss, m, slot) => (m && typeOff(m, slot) ? miss * 1.3 + 0.003 : miss);
 // Share of the day's calories for a slot or meal type: the usual split with three meals, otherwise the
 // mains share 90% evenly; snacks always get 10%
 const slotShare = slot => slot === 'snack' ? SPLIT.snack

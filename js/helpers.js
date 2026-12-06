@@ -45,7 +45,11 @@ function normalisePerson(p, fallbackMeals) {
     daily,
     // Sessions saved before supplements have none
     supplements: (Array.isArray(p.supplements) ? p.supplements : []).filter(x => x && typeof x === 'object').map(normaliseSupplement),
-    plan: plan.map(d => ({ ...emptyDay(), ...d, snacks: Array.isArray(d.snacks) ? d.snacks : [], sizes: { ...d.sizes }, flex: { ...d.flex } }))
+    plan: plan.map(d => {
+      const day = { ...emptyDay(), ...d, snacks: Array.isArray(d.snacks) ? d.snacks : [], sizes: { ...d.sizes }, flex: { ...d.flex } };
+      if (day.override !== true) delete day.override;
+      return day;
+    })
   };
 }
 function applyState(data) {
@@ -70,6 +74,8 @@ function applyState(data) {
     .map(([id, g]) => [id, Math.round(Number(g))]).filter(([, g]) => g > 0));
   const dayFlags = x => Object.fromEntries(Object.entries(x && typeof x === 'object' ? x : {}).filter(([k, v]) => v === true && /^\d+\|\w+$/.test(k) && Number(k.split('|')[0]) < DAYS.length));
   state.dish = cleanDish(data.dish);
+  // Sessions saved before the budget have no cap
+  state.budget = Math.max(0, Math.round((Number(data.budget) || 0) * 100) / 100);
   state.split = dayFlags(data.split);
   state.locks = dayFlags(data.locks); // saves from before 🔒 have none
   state.viewDay = Number.isInteger(data.viewDay) && data.viewDay >= 0 && data.viewDay < DAYS.length ? data.viewDay : Math.max(0, todayIndex());
@@ -282,15 +288,19 @@ function totalsOf(items) {
 const scaled = (t, factor) => Object.fromEntries(MACROS.map(([k]) => [k, t[k] * factor]));
 const servingsOf = meal => meal.servings > 0 ? meal.servings : 1;
 // What one slot eats, ingredient by ingredient (raw grams): 🔗 ratio items scale with `size`,
-// 📌 fixed items don't, ↕ range items use the planner's pick from `flex` ({ foodId: grams }) or their default
+// 📌 fixed items don't, ↕ range items use the planner's pick from `flex` ({ foodId: grams }) or their default.
+// ⚡ Override days (fitMains) also put 📌 amounts in `flex`, and 🔗 amounts too for a meal cooked fresh (never a batch's)
 function slotItems(meal, size = 1, flex = {}) {
+  const fresh = !isBatchMeal(meal);
   return meal.items.map(i => {
     const food = itemFood(i);
     if (!food) return null;
     const mode = modeOf(i);
-    const grams = mode === 'ratio' ? i.grams / servingsOf(meal) * size
-      : mode === 'fixed' ? i.grams
-      : clampRange(i, flex[i.foodId] ?? i.grams);
+    const own = flex[i.foodId];
+    const grams = mode === 'range' ? clampRange(i, own ?? i.grams)
+      : own != null && (mode === 'fixed' || fresh) ? Math.max(0, own)
+      : mode === 'ratio' ? i.grams / servingsOf(meal) * size
+      : i.grams;
     return { item: i, food, mode, grams };
   }).filter(Boolean);
 }

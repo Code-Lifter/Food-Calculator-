@@ -187,212 +187,95 @@
 
         <!-- Stats calculator (same maths as food.html) -->
         <div
-          class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md space-y-4">
-          <div class="flex items-center justify-between">
+          class="bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-md space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h2
               class="text-sm font-bold uppercase tracking-wider text-slate-400">
               1. Calculate From Your Stats
             </h2>
-            <div
-              class="flex bg-slate-900 rounded-lg p-1 border border-slate-700 text-xs font-bold">
-              <button
-                data-action="set-unit"
-                data-value="kg"
-                class="unit-btn px-3 py-1 rounded-md transition-colors">
-                KG
-              </button>
-              <button
-                data-action="set-unit"
-                data-value="lbs"
-                class="unit-btn px-3 py-1 rounded-md transition-colors">
-                LBS
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              data-action="set-gender"
-              data-value="male"
-              class="gender-btn py-2 rounded-lg border font-bold transition-colors">
-              Male
-            </button>
-            <button
-              data-action="set-gender"
-              data-value="female"
-              class="gender-btn py-2 rounded-lg border font-bold transition-colors">
-              Female
-            </button>
-          </div>
-
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label
-                for="st-weight"
-                class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1"
-                >Weight (<span class="unit-weight">kg</span>)</label
-              >
-              <input
-                type="number"
-                id="st-weight"
-                data-stat="weight"
-                step="any"
-                placeholder="80"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-bold focus:outline-none focus:border-brand" />
-            </div>
-            <div>
-              <label
-                for="st-height"
-                class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1"
-                >Height (<span class="unit-height">cm</span>)</label
-              >
-              <input
-                type="number"
-                id="st-height"
-                data-stat="height"
-                step="any"
-                placeholder="180"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-bold focus:outline-none focus:border-brand" />
-            </div>
-            <div>
-              <label
-                for="st-age"
-                class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1"
-                >Age</label
-              >
-              <input
-                type="number"
-                id="st-age"
-                data-stat="age"
-                placeholder="30"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-bold focus:outline-none focus:border-brand" />
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label
-                  for="st-job"
-                  class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1"
-                  >Job / daily activity</label
-                >
-                <select
-                  id="st-job"
-                  data-stat="job"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 text-sm focus:outline-none focus:border-brand">
-                  <option value="desk">Desk job (mostly sitting)</option>
-                  <option value="onFeet">
-                    On your feet (retail, teaching, nursing)
-                  </option>
-                  <option value="manual">
-                    Manual labour (trades, warehouse)
-                  </option>
-                  <option value="heavy">
-                    Heavy manual labour (construction, farming)
-                  </option>
-                </select>
+            <div class="flex gap-2">
+              <div
+                role="group"
+                aria-label="Sex"
+                class="flex bg-slate-900 rounded-lg p-0.5 border border-slate-700 text-xs font-bold">
+                <button data-action="set-gender" data-value="male" class="gender-btn px-3 py-1 rounded-md transition-colors">Male</button>
+                <button data-action="set-gender" data-value="female" class="gender-btn px-3 py-1 rounded-md transition-colors">Female</button>
               </div>
-              <div>
-                <label
-                  for="st-training"
-                  class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1"
-                  >Training hours per week</label
-                >
-                <input
-                  type="number"
-                  id="st-training"
-                  data-stat="trainingHrs"
-                  min="0"
-                  max="20"
-                  step="0.5"
-                  placeholder="0"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-bold focus:outline-none focus:border-brand" />
+              <div
+                role="group"
+                aria-label="Units"
+                class="flex bg-slate-900 rounded-lg p-0.5 border border-slate-700 text-xs font-bold">
+                <button data-action="set-unit" data-value="kg" class="unit-btn px-3 py-1 rounded-md transition-colors">KG</button>
+                <button data-action="set-unit" data-value="lbs" class="unit-btn px-3 py-1 rounded-md transition-colors">LBS</button>
               </div>
             </div>
-            <p class="text-xs text-slate-400">
-              This is a starting estimate. Adjust it after 2–3 weeks based on
-              your weight trend.
-            </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
             <div>
-              <label
-                for="st-bf"
-                class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1"
-                >Body fat %
-                <span class="normal-case font-normal"
-                  >(only if measured – DEXA/skinfolds)</span
-                ></label
-              >
-              <input
-                type="number"
-                id="st-bf"
-                data-stat="bfPct"
-                min="3"
-                max="60"
-                step="any"
-                placeholder="optional"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-bold focus:outline-none focus:border-brand placeholder-slate-500" />
+              <label for="st-weight" class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5 truncate">Weight (<span class="unit-weight">kg</span>)</label>
+              <input type="number" id="st-weight" data-stat="weight" step="any" placeholder="80"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-slate-100 font-bold focus:outline-none focus:border-brand placeholder-slate-500" />
             </div>
             <div>
-              <label
-                for="st-fat"
-                class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1"
-                >Fat %
-                <span class="normal-case font-normal"
-                  >(of calories, 20–35)</span
-                ></label
-              >
-              <input
-                type="number"
-                id="st-fat"
-                data-stat="fatPct"
-                min="20"
-                max="35"
-                step="1"
-                placeholder="25"
-                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 font-bold focus:outline-none focus:border-brand" />
+              <label for="st-height" class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5 truncate">Height (<span class="unit-height">cm</span>)</label>
+              <input type="number" id="st-height" data-stat="height" step="any" placeholder="180"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-slate-100 font-bold focus:outline-none focus:border-brand placeholder-slate-500" />
+            </div>
+            <div>
+              <label for="st-age" class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5 truncate">Age</label>
+              <input type="number" id="st-age" data-stat="age" placeholder="30"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-slate-100 font-bold focus:outline-none focus:border-brand placeholder-slate-500" />
+            </div>
+            <div>
+              <label for="st-training" class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5 truncate" title="Training hours per week">Training h/wk</label>
+              <input type="number" id="st-training" data-stat="trainingHrs" min="0" max="20" step="0.5" placeholder="0"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-slate-100 font-bold focus:outline-none focus:border-brand placeholder-slate-500" />
+            </div>
+            <div>
+              <label for="st-bf" class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5 truncate" title="Only if measured (DEXA or skinfolds)">Body fat %</label>
+              <input type="number" id="st-bf" data-stat="bfPct" min="3" max="60" step="any" placeholder="optional"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-slate-100 font-bold focus:outline-none focus:border-brand placeholder-slate-500" />
+            </div>
+            <div>
+              <label for="st-fat" class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5 truncate" title="Share of calories from fat, 20–35">Fat % of kcal</label>
+              <input type="number" id="st-fat" data-stat="fatPct" min="20" max="35" step="1" placeholder="25"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-slate-100 font-bold focus:outline-none focus:border-brand placeholder-slate-500" />
             </div>
           </div>
 
-          <div>
-            <label
-              class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1"
-              >Current phase</label
-            >
-            <div class="grid grid-cols-3 gap-2">
-              <button
-                data-action="set-goal"
-                data-value="cut"
-                class="goal-btn py-2 rounded-lg border font-bold text-sm transition-colors">
-                ✂️ Cut
-              </button>
-              <button
-                data-action="set-goal"
-                data-value="maintain"
-                class="goal-btn py-2 rounded-lg border font-bold text-sm transition-colors">
-                ⚓ Maintain
-              </button>
-              <button
-                data-action="set-goal"
-                data-value="bulk"
-                class="goal-btn py-2 rounded-lg border font-bold text-sm transition-colors">
-                💪 Bulk
-              </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="st-job" class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5 truncate">Job / daily activity</label>
+              <select
+                id="st-job"
+                data-stat="job"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-100 text-sm focus:outline-none focus:border-brand">
+                <option value="desk">Desk job (mostly sitting)</option>
+                <option value="onFeet">On your feet (retail, teaching, nursing)</option>
+                <option value="manual">Manual labour (trades, warehouse)</option>
+                <option value="heavy">Heavy manual labour (construction, farming)</option>
+              </select>
             </div>
-            <div id="goal-speed" class="mt-2"></div>
-            <p
-              id="goal-desc"
-              class="mt-2 text-xs text-brand font-mono text-center"></p>
+            <div>
+              <span id="phase-label" class="block text-[10px] font-semibold text-slate-400 uppercase tracking-wide mb-0.5 truncate">Current phase</span>
+              <div role="group" aria-labelledby="phase-label" class="grid grid-cols-3 gap-1">
+                <button data-action="set-goal" data-value="cut" class="goal-btn py-1.5 rounded-lg border font-bold text-sm transition-colors">✂️ Cut</button>
+                <button data-action="set-goal" data-value="maintain" class="goal-btn py-1.5 rounded-lg border font-bold text-sm transition-colors">⚓ Maintain</button>
+                <button data-action="set-goal" data-value="bulk" class="goal-btn py-1.5 rounded-lg border font-bold text-sm transition-colors">💪 Bulk</button>
+              </div>
+            </div>
           </div>
+          <div id="goal-speed"></div>
+          <p id="goal-desc" class="text-xs text-brand font-mono text-center"></p>
 
           <!-- Live result: the daily targets these stats give (edit.js, renderLiveTargets) -->
           <div id="live-targets" role="status" aria-live="polite"></div>
-          <p
-            id="bmr-formula"
-            class="text-[11px] text-slate-400 text-center"></p>
+          <p class="text-[11px] text-slate-400 text-center">
+            <span id="bmr-formula"></span> · A starting estimate: adjust it
+            after 2–3 weeks based on your weight trend. Body fat % only if
+            measured (DEXA/skinfolds).
+          </p>
           <div
             id="stats-note"
             role="status"
@@ -504,7 +387,14 @@
             >
           </summary>
           <div class="mt-3 space-y-3">
-            <div class="flex justify-end">
+            <div class="flex justify-end gap-2">
+              <button
+                data-action="open-section-json"
+                data-kind="supplements"
+                title="Add supplements from JSON (pasted or a .json file)"
+                class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold py-1.5 px-3 rounded border border-slate-600 transition-colors">
+                { } Add JSON
+              </button>
               <button
                 data-action="open-supp"
                 class="text-xs bg-brand hover:bg-emerald-300 text-slate-950 font-bold py-1.5 px-3 rounded transition-colors">
@@ -723,7 +613,13 @@
               still fits the day. Want to keep a meal where it is? Press its 🔓
               to lock it (🔒): Auto-fill and Shuffle work around it and only
               re-fit its portion. The small box is the portion size; the Ready
-              tab turns it all into grams.
+              tab turns it all into grams. Meal slots are a loose rule: a meal
+              ticked for breakfast is preferred there, but any main meal can go
+              in any slot. Set a 💷 budget cap and Auto-fill leans to cheaper
+              meals (food you already have counts as free); add fresh food on
+              the At home tab and it leans to meals that use it up. A day that
+              can't reach your macros? ⚡ Override lets the planner change that
+              day's ingredient amounts, not just the portion sizes.
             </p>
           </details>
           <div id="plan-warnings"></div>
@@ -776,6 +672,7 @@
           </div>
           <div id="stock-summary"></div>
         </div>
+        <div id="use-up"></div>
         <div id="stock-list" class="space-y-4"></div>
         <div class="flex gap-2">
           <button
@@ -1323,6 +1220,11 @@
                 >Snack</label
               >
             </div>
+            <p class="mt-1.5 text-[11px] text-slate-400">
+              A guide, not a rule: the planner prefers a meal where it's ticked,
+              but any main meal can go in any meal slot. Snack-only meals stay
+              snacks.
+            </p>
           </div>
         </section>
 
@@ -1661,7 +1563,7 @@
       </div>
     </dialog>
 
-    <!-- { } Add JSON on the Pantry and Meals tabs: adds only foods or only meals (section-json.js) -->
+    <!-- { } Add JSON on the Pantry and Meals tabs and in Supplements: adds only foods, meals or supplements (section-json.js) -->
     <dialog
       id="section-json-modal"
       aria-labelledby="section-json-title"
@@ -1690,6 +1592,49 @@
             id="section-json-sample"
             class="mt-1.5 bg-slate-950 border border-slate-700 rounded-lg p-2 text-emerald-400 text-xs font-mono whitespace-pre-wrap"></pre>
         </details>
+      </div>
+    </dialog>
+
+    <!-- Week tab: pick a meal for one slot or snack, best fit first (meal-picker.js) -->
+    <dialog
+      id="meal-pick-modal"
+      aria-labelledby="meal-pick-title"
+      class="no-print w-[calc(100vw-2rem)] max-w-2xl h-[calc(100vh-2rem)] max-h-[44rem] bg-slate-800 text-slate-100 rounded-xl border border-slate-700 shadow-2xl p-0 backdrop:bg-black/60 open:flex flex-col overflow-hidden">
+      <div class="p-4 space-y-3 border-b border-slate-700">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="meal-pick-title" class="text-lg font-bold text-slate-100">
+            Pick a meal
+          </h2>
+          <button
+            data-action="close-meal-pick"
+            class="text-slate-400 hover:text-slate-100 px-2 py-1 rounded hover:bg-slate-700"
+            aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <input
+          type="search"
+          id="meal-pick-search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="🔍 Search meals"
+          aria-label="Search meals"
+          class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand" />
+        <p id="meal-pick-hint" class="text-[11px] text-slate-400"></p>
+      </div>
+      <div id="meal-pick-list" class="flex-1 overflow-y-auto px-4 pb-4"></div>
+      <div class="flex justify-between gap-2 p-3 border-t border-slate-700">
+        <button
+          id="meal-pick-clear"
+          data-action="clear-picked"
+          class="text-sm text-slate-300 hover:text-rose-300 py-2 px-3 rounded-lg border border-slate-600 hover:border-rose-500 transition-colors">
+          Clear
+        </button>
+        <button
+          data-action="close-meal-pick"
+          class="ml-auto text-sm bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold py-2 px-4 rounded-lg border border-slate-600 transition-colors">
+          Cancel
+        </button>
       </div>
     </dialog>
 
@@ -1727,6 +1672,8 @@
     <script src="js/app.js"></script>
     <script src="js/edit.js"></script>
     <script src="js/autofill.js"></script>
+    <script src="js/budget.js"></script>
+    <script src="js/meal-picker.js"></script>
     <script src="js/text-export.js"></script>
     <script src="js/share.js"></script>
     <script src="js/example-data.js"></script>

@@ -34,6 +34,9 @@ const FIT_SIZE_MIN = 0.5;
 // How strongly sizes are kept near each meal's share of the day, and ↕ amounts near their defaults.
 // Small enough that hitting the targets always wins; they only stop silly answers (¼ chilli, 3× oats).
 const SHARE_PULL = 0.3, RANGE_PULL = 0.002;
+// ⚡ Override (day.override): each ingredient can go from half to 1¾ of its usual amount. Moving one by its whole
+// amount costs about as much as missing a macro by 14%, so recipes only bend as far as the targets need.
+const OVERRIDE_MIN = 0.5, OVERRIDE_MAX = 1.75, OVERRIDE_PULL = 0.02;
 
 // Sizes every main and sets every ↕ range ingredient so the day lands on its calories and macros.
 // A day's totals are linear in the levers (portion size scales the 🔗 part; ↕ grams add their own),
@@ -43,6 +46,13 @@ const SHARE_PULL = 0.3, RANGE_PULL = 0.002;
 function fitMains(day, target, d) {
   const mains = mainSlots().map(([slot]) => slot).filter(slot => { const m = mealById(day[slot]); return m && portionTotals(m).cals > 0; });
   if (!target || !mains.length) return false;
+  // ⚡ Override starts from the day fitted the usual way, so ingredients only bend as far as the targets need
+  let plain = null;
+  if (day.override === true) {
+    plain = JSON.parse(JSON.stringify(day));
+    delete plain.override;
+    fitMains(plain, target, d);
+  }
   day.flex = {};
   day.sizes = {};
   const goals = dayGoals(target);
@@ -51,16 +61,34 @@ function fitMains(day, target, d) {
 
   // Levers: { per: totals per unit, lo, hi, step, x (value), pref (where it would rather be), pull, set }
   const levers = [];
+  const per100 = f => Object.fromEntries(MACROS.map(([k]) => [k, (f[k] || 0) / 100]));
   mains.forEach(slot => {
     const m = mealById(day[slot]);
     const items = slotItems(m, 1);
     const ratio = items.filter(p => p.mode === 'ratio');
+    // ⚡ Override: a meal cooked fresh has every ingredient moved on its own; a batch meal keeps its batch (the 🔗
+    // part is still sized as a whole) and only its on-the-day 📌 extras move
+    const free = day.override === true && !isBatchMeal(m);
     if (ratio.length) {
       const per = totalsOfSlot(ratio);
       const rest = totalsOfSlot(items.filter(p => p.mode !== 'ratio')).cals;
       const pref = per.cals > 0 ? Math.min(SIZE_MAX, Math.max(FIT_SIZE_MIN, (forMains * slotShare(slot) / shareSum - rest) / per.cals)) : 1;
-      levers.push({ per, lo: FIT_SIZE_MIN, hi: SIZE_MAX, step: 0.05, x: pref, pref, pull: SHARE_PULL * (per.cals / target) ** 2,
+      if (!free) levers.push({ per, lo: FIT_SIZE_MIN, hi: SIZE_MAX, step: 0.05, x: pref, pref, pull: SHARE_PULL * (per.cals / target) ** 2,
         set: v => { if (Math.abs(v - 1) < 1e-9) delete day.sizes[slot]; else day.sizes[slot] = v; } });
+    }
+    if (plain) {
+      // A fresh meal keeps its fitted portion size for show; its amounts come from flex
+      if (free && sizeOf(plain, slot) !== 1) day.sizes[slot] = sizeOf(plain, slot);
+      const usual = slotItems(m, sizeOf(plain, slot), flexOf(plain, slot));
+      m.items.forEach(i => {
+        const mode = modeOf(i);
+        if (mode === 'range' || (mode === 'ratio' && !free)) return;
+        const f = itemFood(i);
+        const g0 = (usual.find(p => p.item === i) || {}).grams;
+        if (!f || !(g0 > 0)) return;
+        levers.push({ per: per100(f), lo: Math.round(g0 * OVERRIDE_MIN), hi: Math.max(1, Math.round(g0 * OVERRIDE_MAX)), step: 1, x: g0, pref: g0,
+          pull: OVERRIDE_PULL / g0 ** 2, set: v => { (day.flex[slot] = day.flex[slot] || {})[i.foodId] = v; } });
+      });
     }
     m.items.filter(i => modeOf(i) === 'range').forEach(i => {
       const [lo, hi] = rangeOf(i);
@@ -164,6 +192,7 @@ function fitScore(t, slot, target) {
 function fillPlan(picks, target, snacks) {
   state.plan = DAYS.map((_, d) => {
     const day = emptyDay();
+    if (state.plan[d] && state.plan[d].override) day.override = true; // ⚡ stays on through a refill
     mainSlots().forEach(([slot]) => { if (picks[d][slot]) day[slot] = picks[d][slot]; }); // only the slots this person eats
     balanceDay(day, target, snacks, d);
     return day;
@@ -194,12 +223,13 @@ function trySwap(day, d, slot, idx, id, target) {
 function bestFor(day, d, slot, idx = 0) {
   const uses = mainUses();
   const current = slot === 'snack' ? day.snacks[idx] : day[slot];
-  const ok = m => m.id !== current && hasType(m, slot) && eats(state.person, m)
+  const ok = m => m.id !== current && suits(m, slot) && eats(state.person, m)
     && (slot === 'snack' ? !day.snacks.includes(m.id) : keepsUntil(m, d));
   let pool = state.meals.filter(m => ok(m) && (slot === 'snack' || (uses[m.id] || 0) < repeatCap()));
   if (!pool.length) pool = state.meals.filter(ok);
   if (!pool.length) return null;
-  return pool.map(m => trySwap(day, d, slot, idx, m.id, state.daily.cals)).sort((a, b) => a.miss - b.miss)[0];
+  return pool.map(m => ({ m, ...trySwap(day, d, slot, idx, m.id, state.daily.cals) }))
+    .sort((a, b) => typedMiss(a.miss, a.m, slot) - typedMiss(b.miss, b.m, slot))[0];
 }
 
 // After auto-fill picks a week, tries other meals in each slot (and other snacks) and keeps any swap that
@@ -228,10 +258,13 @@ function improveWeek({ mains = true } = {}) {
         (together ? [holders] : holders.map(i => [i])).forEach(group => {
           const current = best[group[0]].day[slot];
           const underCap = m => group.every(i => withPerson(i, () => (mainUses(state.plan.map((x, n) => (n === d ? best[i].day : x)))[m.id] || 0) < cap));
-          state.meals.filter(m => hasType(m, slot) && m.id !== current && keepsUntil(m, d) && underCap(m) && group.every(i => eats(i, m))).forEach(m => {
+          state.meals.filter(m => suits(m, slot) && m.id !== current && keepsUntil(m, d) && underCap(m) && group.every(i => eats(i, m))).forEach(m => {
             const trial = group.map(i => withPerson(i, () => trySwap(best[i].day, d, slot, 0, m.id, state.daily.cals)));
+            const held = mealById(best[group[0]].day[slot]);
             const now = group.reduce((s, i) => s + best[i].miss, 0);
-            if (trial.reduce((s, t) => s + t.miss, 0) < now * 0.97) group.forEach((i, n) => { best[i] = trial[n]; });
+            // Ticked-for-the-slot meals win ties; a cheaper meal wins ties when there's a budget, or one using up food at home
+            const was = typedMiss(now, held, slot) * (1 + mealPull(held));
+            if (typedMiss(trial.reduce((s, t) => s + t.miss, 0), m, slot) * (1 + mealPull(m)) < was * 0.97) group.forEach((i, n) => { best[i] = trial[n]; });
           });
         });
       });
@@ -276,13 +309,15 @@ function rerollSlot(d, slot, idx = 0) {
   const uses = mainUses();
   // Two people: only meals the viewed person eats, and for a shared main, ones the other person eats too
   const eaters = slot === 'snack' || isSplit(d, slot) ? [state.person] : everyone().filter(i => slotsOf(i).includes(slot));
-  const allowed = m => hasType(m, slot) && m.id !== current && eaters.every(i => eats(i, m))
+  const allowed = m => suits(m, slot) && m.id !== current && eaters.every(i => eats(i, m))
     && (slot === 'snack' ? !day.snacks.includes(m.id) : (uses[m.id] || 0) < repeatCap() && keepsUntil(m, d));
   let pool = state.meals.filter(m => allowed(m) && !seen.has(m.id));
   if (!pool.length) { seen.clear(); seen.add(current); pool = state.meals.filter(allowed); }
-  if (!pool.length) pool = state.meals.filter(m => hasType(m, slot) && m.id !== current && eaters.every(i => eats(i, m))); // over the repeat limit beats nothing
+  if (!pool.length) pool = state.meals.filter(m => suits(m, slot) && m.id !== current && eaters.every(i => eats(i, m))); // over the repeat limit beats nothing
   if (!pool.length) { toast(`No other ${slot === 'snack' ? 'snacks' : 'meals'} to swap in — create another on the Meals tab`); return; }
-  const tries = pool.map(m => ({ m, ...trySwap(day, d, slot, idx, m.id, target) })).sort((a, b) => a.miss - b.miss);
+  // Best fit first; meals ticked for this slot, cheaper ones under a budget and ones using food at home get a head start
+  const rank = t => typedMiss(t.miss, t.m, slot) * (1 + mealPull(t.m));
+  const tries = pool.map(m => ({ m, ...trySwap(day, d, slot, idx, m.id, target) })).sort((a, b) => rank(a) - rank(b));
   // Mostly the best fit, sometimes the 2nd or 3rd, so a re-roll isn't always the same answer
   const top = tries.slice(0, Math.min(3, tries.length));
   const pick = top[Math.random() < 0.6 ? 0 : Math.floor(Math.random() * top.length)];
@@ -330,6 +365,7 @@ function autoFill({ shuffle = false } = {}) {
   const fitFor = (m, slot) => {
     const eats = everyone().filter(i => slotsOf(i).includes(slot));
     return eats.reduce((s, i) => s + withPerson(i, () => fitScore(portionTotals(m), slot, state.daily.cals)), 0) / eats.length
+      + (typeOff(m, slot) ? TYPE_OFF_FIT : 0) + budgetFit(m) - useUpBonus(m)
       + (shuffle ? Math.random() * SHUFFLE_NOISE : 0);
   };
   // The person with the most meals a day has every slot anyone eats, so the week is solved as them
@@ -339,7 +375,7 @@ function autoFill({ shuffle = false } = {}) {
     // Shared mains come from meals everyone eating that slot eats; if there are none, any meal, and
     // swapOutDislikes() below gives whoever won't eat it their own
     const forSlot = slot => {
-      const all = state.meals.filter(m => hasType(m, slot));
+      const all = state.meals.filter(m => suits(m, slot));
       const liked = all.filter(m => everyone().filter(i => slotsOf(i).includes(slot)).every(i => eats(i, m)));
       return liked.length ? liked : all;
     };
@@ -361,8 +397,9 @@ function autoFill({ shuffle = false } = {}) {
   Object.entries(locked).forEach(([key, l]) => { if (l.split) state.split[key] = true; });
   swapOutDislikes();
   improveWeek({ mains: shuffle ? 'rescue' : true });
+  const trimmed = trimToBudget();
   commit();
   const done = shuffle ? '🎲 Week shuffled' : 'Week filled';
   const kept = Object.keys(locked).length ? ` — kept ${plural(Object.keys(locked).length, 'locked meal')}` : '';
-  toast(`${done}${twoPeople() ? ' for both of you' : ''}${kept}${relaxed.length ? relaxedNote(relaxed) : shuffle ? ' — press again for another layout' : ' — tweak any day you like'}`, { undoable: true });
+  toast(`${done}${twoPeople() ? ' for both of you' : ''}${kept}${budgetNote(trimmed)}${relaxed.length ? relaxedNote(relaxed) : shuffle ? ' — press again for another layout' : ' — tweak any day you like'}`, { undoable: true });
 }

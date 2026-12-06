@@ -1,6 +1,7 @@
-// section-json.js — "{ } Add JSON" beside + Add a food and + Create a meal: adds just foods, or just meals, from JSON without touching the rest.
+// section-json.js — "{ } Add JSON" beside + Add a food, + Create a meal and + Add supplement: adds just foods, meals or
+// supplements from JSON without touching the rest.
 
-// Which section the dialog is adding to: 'foods' or 'meals'
+// Which section the dialog is adding to: 'foods', 'meals' or 'supplements'
 let sectionKind = 'foods';
 
 // Takes a list ([…]), a session-like object ({ foods: […] }) or a single item ({ name, … })
@@ -74,13 +75,36 @@ function mergeMeals(list, idFor = {}) {
   return { added, updated, skipped };
 }
 
-// The json box's load: foods only, or meals (plus any foods sent with them, so their ingredients resolve)
+// Adds supplements to the person being viewed. One with the same id or name as one they have updates it.
+// `days` are plan days (0 = the first day); left out, it's every day.
+function mergeSupplements(list) {
+  let added = 0, updated = 0;
+  list.forEach(raw => {
+    if (!raw || typeof raw !== 'object' || !String(raw.name || '').trim()) return;
+    const x = normaliseSupplement({ ...JSON.parse(JSON.stringify(raw)), name: String(raw.name).trim() });
+    const mine = (raw.id != null && state.supplements.find(y => y.id === String(raw.id)))
+      || state.supplements.find(y => nameKey(y.name) === nameKey(x.name));
+    if (mine) { Object.assign(mine, x, { id: mine.id }); updated++; }
+    else {
+      if (state.supplements.some(y => y.id === x.id)) x.id = uid();
+      state.supplements.push(x);
+      added++;
+    }
+  });
+  return { added, updated };
+}
+const suppWho = () => (twoPeople() ? ` for ${personName(state.person)}` : '');
+
+// The json box's load: foods only, meals (plus any foods and supplements sent with them, so their ingredients
+// resolve), or supplements only
 function importSection(data) {
   const key = sectionKind;
   const list = listFrom(data, key);
   if (!list) throw new Error(key === 'foods'
     ? 'Expected a list of foods: [ { "name": …, "cals": …, "protein": … }, … ] or { "foods": [ … ] }.'
-    : 'Expected a list of meals: [ { "name": …, "type": "dinner", "items": [ … ] }, … ] or { "meals": [ … ] }.');
+    : key === 'supplements'
+      ? 'Expected a list of supplements: [ { "name": …, "dose": 5, "doseUnit": "g" }, … ] or { "supplements": [ … ] }.'
+      : 'Expected a list of meals: [ { "name": …, "type": "dinner", "items": [ … ] }, … ] or { "meals": [ … ] }.');
   const parts = [];
   let changed = 0, skipped = [];
   if (key === 'foods') {
@@ -88,6 +112,11 @@ function importSection(data) {
     changed = r.added + r.updated;
     if (r.added) parts.push(`added ${plural(r.added, 'food')}`);
     if (r.updated) parts.push(`updated ${plural(r.updated, 'food')}`);
+  } else if (key === 'supplements') {
+    const r = mergeSupplements(list);
+    changed = r.added + r.updated;
+    if (r.added) parts.push(`added ${plural(r.added, 'supplement')}${suppWho()}`);
+    if (r.updated) parts.push(`updated ${plural(r.updated, 'supplement')}`);
   } else {
     const foods = Array.isArray(data.foods) ? mergeFoods(data.foods) : { added: 0, updated: 0, idFor: {} };
     const r = mergeMeals(list, foods.idFor);
@@ -96,6 +125,12 @@ function importSection(data) {
     if (r.added) parts.push(`added ${plural(r.added, 'meal')}`);
     if (r.updated) parts.push(`updated ${plural(r.updated, 'meal')}`);
     if (foods.added) parts.push(`${plural(foods.added, 'new food')} for them`);
+    // A file of meals can carry supplements too (e.g. new-meals.json)
+    if (Array.isArray(data.supplements)) {
+      const x = mergeSupplements(data.supplements);
+      changed += x.added + x.updated;
+      if (x.added + x.updated) parts.push(`${plural(x.added + x.updated, 'supplement')}${suppWho()}`);
+    }
   }
   if (!changed) throw new Error(skipped.length ? `Nothing added. Skipped: ${skipped.join('; ')}.` : `No ${key} with a name found in that JSON.`);
   commit();
@@ -104,16 +139,30 @@ function importSection(data) {
   toast(`${text[0].toUpperCase()}${text.slice(1)}${skipped.length ? ` — skipped ${skipped.join('; ')}` : ''}`, { undoable: true });
 }
 
+const SECTION_JSON = {
+  foods: {
+    title: '{ } Add foods from JSON',
+    help: 'Adds foods to your pantry, per 100g. Everything else stays as it is. A food with the same name as one you have updates it.',
+    sample: '[\n  { "name": "Greek yoghurt", "category": "dairy", "cals": 97, "protein": 9, "carbs": 4, "fat": 5 }\n]'
+  },
+  meals: {
+    title: '{ } Add meals from JSON',
+    help: 'Adds meals. Everything else stays as it is. Each ingredient needs a food from your pantry: give its <code>foodId</code>, or its name as <code>"food"</code>. You can include a <code>"foods"</code> list too, and those go in the pantry first, and a <code>"supplements"</code> list. A meal with the same name as one you have replaces it.',
+    sample: '[\n  { "name": "Yoghurt bowl", "type": "breakfast",\n    "items": [ { "food": "Greek yoghurt", "grams": 200 }, { "food": "Banana", "grams": 100 } ] }\n]'
+  },
+  supplements: {
+    title: '{ } Add supplements from JSON',
+    help: 'Adds supplements. Nutrition is per dose; <code>timing</code> is one of breakfast, lunch, dinner, pre-training, post-training, bed or any; <code>days</code> are plan days (0 = the first), every day if left out. A supplement with the same name as one you have updates it.',
+    sample: '[\n  { "name": "Creatine", "dose": 5, "doseUnit": "g", "timing": "any",\n    "servingsPerPack": 100, "pricePerPack": 30 },\n  { "name": "Vitamin D3", "dose": 1, "doseUnit": "capsule", "timing": "breakfast",\n    "micros": { "vitD": 25 } }\n]'
+  }
+};
+
 function openSectionJson(kind) {
-  sectionKind = kind === 'meals' ? 'meals' : 'foods';
-  const foods = sectionKind === 'foods';
-  $('section-json-title').textContent = foods ? '{ } Add foods from JSON' : '{ } Add meals from JSON';
-  $('section-json-help').innerHTML = foods
-    ? 'Adds foods to your pantry, per 100g. Everything else stays as it is. A food with the same name as one you have updates it.'
-    : 'Adds meals. Everything else stays as it is. Each ingredient needs a food from your pantry: give its <code>foodId</code>, or its name as <code>"food"</code>. You can include a <code>"foods"</code> list too, and those go in the pantry first. A meal with the same name as one you have replaces it.';
-  $('section-json-sample').textContent = foods
-    ? '[\n  { "name": "Greek yoghurt", "category": "dairy", "cals": 97, "protein": 9, "carbs": 4, "fat": 5 }\n]'
-    : '[\n  { "name": "Yoghurt bowl", "type": "breakfast",\n    "items": [ { "food": "Greek yoghurt", "grams": 200 }, { "food": "Banana", "grams": 100 } ] }\n]';
+  sectionKind = SECTION_JSON[kind] ? kind : 'foods';
+  const text = SECTION_JSON[sectionKind];
+  $('section-json-title').textContent = text.title;
+  $('section-json-help').innerHTML = sectionKind === 'supplements' && twoPeople() ? `${text.help} They go to <b>${esc(personName(state.person))}</b>.` : text.help;
+  $('section-json-sample').textContent = text.sample;
   const box = $('section-json-modal');
   box.querySelector('[data-json-error]').classList.add('hidden');
   box.querySelector('[data-paste]').value = '';

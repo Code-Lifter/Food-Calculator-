@@ -191,11 +191,3 @@ function renderMeals() {
       </div>`;
   }).join('');
 }
-
-function mealOptions(type, selected, emptyLabel) {
-  const opt = m => `<option value="${m.id}" ${m.id === selected ? 'selected' : ''}>${esc(m.name)} (${fmt(portionTotals(m).cals)} kcal${servingsOf(m) > 1 ? ' / portion' : ''})${dislikeTag(m)}</option>`;
-  const match = state.meals.filter(m => hasType(m, type));
-  const other = state.meals.filter(m => !hasType(m, type));
-  return `<option value="">${emptyLabel}</option>` + match.map(opt).join('') +
-    (other.length ? `<optgroup label="Other meals">${other.map(opt).join('')}</optgroup>` : '');
-}

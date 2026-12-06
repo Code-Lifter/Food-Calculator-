@@ -15,7 +15,7 @@ function renderRules() {
   $('plan-rules').innerHTML = `
     <div class="space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Weekly food rule <span class="normal-case font-normal">· breakfasts, lunches &amp; dinners · edit the limit</span></h3>
+        <h3 class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Weekly food rule &amp; budget <span class="normal-case font-normal">· main meals · edit the limit or the cap</span></h3>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
         ${RULE_DEFS.map(def => {
@@ -35,6 +35,7 @@ function renderRules() {
               ${detail}
             </div>`;
         }).join('')}
+        ${budgetCardHtml()}
       </div>
     </div>`;
 }
@@ -91,7 +92,6 @@ function renderPlan() {
     <p class="text-xs text-slate-300 bg-emerald-950/30 border border-emerald-800/50 rounded-lg px-3 py-2">👥 You're planning <b class="text-brand">${esc(personName(state.person))}</b>'s week. You both eat the same main meals unless you say otherwise: change one here and ${esc(personName(1 - state.person))}'s changes too, re-sized for them. Want different meals somewhere? Press <b>👥 Same</b> on that meal to make it <b>👤 Own</b>, then each pick your own. Meals a day, portion sizes, snacks and the macro balance are each person's own.</p>` : '';
 
   const target = state.daily.cals;
-  const selectCls = 'w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-sm text-slate-100 focus:outline-none focus:border-brand';
 
   const counts = mealCounts();
   const plannedMissing = missingFoods(state.meals.filter(m => counts[m.id]));
@@ -130,24 +130,14 @@ function renderPlan() {
       <button data-action="view-day" data-day="${(view + 1) % DAYS.length}" aria-label="Next day" class="px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">›</button>
     </div>`;
 
-  const search = state.meals.length >= MEAL_SEARCH_AT;
   const miniBtn = 'bg-slate-700 hover:bg-slate-600 text-slate-200 py-1 px-2 rounded border border-slate-600 transition-colors';
-  // A meal picker: a dropdown, or a search box once the meal list is long
-  const picker = (d, slot, type, selected, emptyLabel) => {
-    if (!search) {
-      const action = slot === 'snack' ? 'add-snack' : 'set-slot';
-      return `<select data-action="${action}" data-day="${d}" ${slot === 'snack' ? '' : `data-slot="${slot}"`} class="${selectCls} flex-1 min-w-0">${mealOptions(type, selected, emptyLabel)}</select>`;
-    }
-    const m = mealById(selected);
-    return `
-      <div class="relative flex-1 min-w-0">
-        <input type="search" autocomplete="off" spellcheck="false" data-slot-search data-day="${d}" data-slot="${slot}" data-type="${type}"
-          value="${m ? esc(m.name) : ''}" placeholder="🔍 ${emptyLabel}" role="combobox" aria-autocomplete="list" aria-expanded="false"
-          aria-controls="pick-${d}-${slot}" aria-label="${DAYS[d]} ${slot}" class="${selectCls} placeholder-slate-500">
-        <ul id="pick-${d}-${slot}" role="listbox" class="hidden absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-slate-900 border border-slate-600 rounded-lg shadow-xl"></ul>
-      </div>
-      ${m && slot !== 'snack' ? `<button data-action="clear-slot" data-day="${d}" data-slot="${slot}" class="shrink-0 text-slate-400 hover:text-rose-400 px-1" aria-label="Clear ${DAYS[d]} ${slot}">✕</button>` : ''}`;
-  };
+  // A slot's meal: a button that opens the meal picker (meal-picker.js)
+  const pickBtn = (d, slot, m, emptyLabel, idx = null) => `
+    <button data-action="open-picker" data-day="${d}" data-slot="${slot}"${idx != null ? ` data-idx="${idx}"` : ''}
+      aria-label="${m ? `Change ${DAYS[d]} ${slotLabel(slot).toLowerCase()}: ${esc(m.name)}` : `${DAYS[d]}: ${emptyLabel}`}"
+      class="flex-1 min-w-0 text-left bg-slate-900 border ${m ? 'border-slate-700 text-slate-100' : 'border-dashed border-slate-600 text-slate-400'} hover:border-brand rounded-lg px-2.5 py-1.5 text-sm transition-colors">
+      <span class="block truncate">${m ? esc(m.name) : emptyLabel}</span>
+    </button>`;
 
   $('plan-grid').innerHTML = state.plan.map((day, d) => {
     const dt = dayTotals(day, d);
@@ -186,7 +176,7 @@ function renderPlan() {
               return who.length ? `<div class="mb-1 text-[11px] font-semibold text-rose-300">👎 ${who.map(i => `${esc(personName(i))} doesn't eat ${esc(wontEat(i, m))}`).join(' · ')}</div>` : '';
             })()}
             <div class="flex gap-2 items-center">
-              ${picker(d, slot, slot, day[slot], search ? `pick a ${label.toLowerCase()}` : '— none —')}
+              ${pickBtn(d, slot, mealById(day[slot]), `+ Pick a ${label.toLowerCase()}`)}
               ${day[slot] ? `<input type="number" min="0.25" max="3" step="0.05" value="${size}" data-action="set-size" data-day="${d}" data-slot="${slot}"
                 aria-label="${label} portions" title="Portions eaten"
                 class="w-16 shrink-0 bg-slate-900 border border-slate-700 rounded-lg px-1 py-1.5 text-sm text-slate-100 text-center focus:outline-none focus:border-brand">
@@ -196,11 +186,7 @@ function renderPlan() {
                 title="${isLocked(d, slot) ? `Locked: Auto-fill and 🎲 Shuffle week keep this ${label.toLowerCase()} (the portion is still fitted). Press to unlock.` : `Lock this ${label.toLowerCase()} so Auto-fill and 🎲 Shuffle week keep it. The portion is still fitted to the day.`}"
                 class="shrink-0 rounded-lg px-2 py-1.5 text-sm border transition-colors ${isLocked(d, slot) ? 'bg-emerald-950/50 border-brand' : 'bg-slate-700 hover:bg-slate-600 border-slate-600 opacity-60 hover:opacity-100'}">${isLocked(d, slot) ? '🔒' : '🔓'}</button>` : ''}
             </div>
-            ${(() => {
-              const m = mealById(day[slot]);
-              const picks = m ? slotItems(m, size, flexOf(day, slot)).filter(p => p.mode === 'range') : [];
-              return picks.length ? `<div class="mt-1 text-[11px] text-slate-400">↕ ${picks.map(p => `${esc(p.food.name)} <b class="text-slate-300">${fmt(p.grams)}g</b>`).join(' · ')}</div>` : '';
-            })()}
+            ${amountsLine(day, slot, size)}
             ${(() => {
               const b = boxAt.get(`${d}|${slot}`);
               if (!b || b.place === 'fridge') return '';
@@ -211,21 +197,35 @@ function renderPlan() {
           </div>`;
         }).join('')}
         <div>
-          <label class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Snacks <span class="normal-case font-normal">· ${day.snacks.length}/${MAX_SNACKS}</span></label>
-          <div class="flex flex-wrap gap-1 mb-1">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Snacks <span class="normal-case font-normal">· ${day.snacks.length}/${MAX_SNACKS}</span></div>
+          <div class="space-y-1.5">
             ${day.snacks.map((id, s) => {
               const m = mealById(id);
+              if (!m) return '';
               const b = boxAt.get(`${d}|snack${s}`);
               const stale = b && b.place === 'over';
-              const no = m ? wontEat(state.person, m) : '';
-              return m ? `<span class="inline-flex items-center gap-1 text-xs bg-slate-700 border ${no ? 'border-rose-500' : stale ? 'border-amber-500' : 'border-slate-600'} rounded-full pl-2 pr-1 py-0.5"${no ? ` title="${esc(personName(state.person))} doesn't eat ${esc(no)}"` : stale ? ` title="${b.after} days after prep — doesn't freeze"` : ''}>${no ? '👎 ' : stale ? '⚠ ' : ''}${esc(m.name)}
-                <button data-action="reroll" data-day="${d}" data-slot="snack" data-idx="${s}" class="hover:scale-110 transition-transform px-0.5" title="Re-roll this snack" aria-label="Re-roll snack ${esc(m.name)}">🎲</button>
-                <button data-action="remove-snack" data-day="${d}" data-idx="${s}" class="text-slate-400 hover:text-rose-400 px-1" aria-label="Remove snack">✕</button></span>` : '';
+              const no = wontEat(state.person, m);
+              return `
+              <div>
+                ${no ? `<div class="mb-1 text-[11px] font-semibold text-rose-300">👎 ${esc(personName(state.person))} doesn't eat ${esc(no)}</div>` : ''}
+                <div class="flex gap-2 items-center">
+                  ${pickBtn(d, 'snack', m, '', s)}
+                  <button data-action="reroll" data-day="${d}" data-slot="snack" data-idx="${s}" title="Re-roll: swap in a different snack that fits the day" aria-label="Re-roll snack ${esc(m.name)}"
+                    class="shrink-0 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg px-2 py-1.5 text-sm transition-colors">🎲</button>
+                  <button data-action="remove-snack" data-day="${d}" data-idx="${s}" aria-label="Remove snack ${esc(m.name)}" title="Remove this snack"
+                    class="shrink-0 bg-slate-700 hover:bg-slate-600 border border-slate-600 hover:border-rose-500 text-slate-300 hover:text-rose-300 rounded-lg px-2.5 py-1.5 text-sm transition-colors">✕</button>
+                </div>
+                ${stale ? `<div class="mt-1 text-[11px] font-semibold text-amber-300">⚠ ${b.after} days after prep — doesn't freeze</div>` : ''}
+              </div>`;
             }).join('')}
+            ${day.snacks.length < MAX_SNACKS
+              ? `<div class="flex">${pickBtn(d, 'snack', null, '+ Add a snack')}</div>`
+              : `<p class="text-[11px] text-slate-500">${MAX_SNACKS} snacks is the most for one day</p>`}
           </div>
-          ${day.snacks.length < MAX_SNACKS ? `<div class="flex gap-2 items-center">${picker(d, 'snack', 'snack', '', '+ add a snack')}</div>` : `<p class="text-[11px] text-slate-500">${MAX_SNACKS} snacks is the most for one day</p>`}
         </div>
         ${dayExtrasHtml(day, d, dt, ul)}
+        ${!day.override && dayIsOff(dt) && mainSlots().some(([slot]) => mealById(day[slot]))
+          ? `<p class="text-[11px] text-amber-300">These meals can't quite reach your targets. <b>⚡ Override</b> lets the planner change the ingredient amounts for this day.</p>` : ''}
         <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-700/60 text-xs">
           ${d > 0 ? `<button data-action="same-as-yesterday" data-day="${d}" class="${miniBtn}">⇐ Same as ${dayShort(d - 1)}</button>` : ''}
           <button data-action="copy-to-weekdays" data-day="${d}" class="${miniBtn}">Copy to weekdays</button>
@@ -234,41 +234,23 @@ function renderPlan() {
             ${DAYS.map((name, i) => i === d ? '' : `<option value="${i}">${name}</option>`).join('')}
           </select>
           <button data-action="toggle-day-micros" data-day="${d}" aria-expanded="${openMicroDays.has(d)}" title="${DAYS[d]}'s vitamins and minerals" aria-label="${DAYS[d]}'s nutrients" class="${miniBtn}">🥗</button>
+          <button data-action="toggle-override" data-day="${d}" aria-pressed="${!!day.override}"
+            title="${day.override ? `Override is on: the planner changes ${DAYS[d]}'s ingredient amounts (½× to 1¾×) to hit your macros. Batch meals keep their batch; only their extras change. Press to go back to the recipes.` : `Can't hit your macros? Let the planner change ${DAYS[d]}'s ingredient amounts, not just the portion sizes.`}"
+            class="${day.override ? 'bg-amber-950/50 border border-amber-500 text-amber-200 py-1 px-2 rounded transition-colors' : miniBtn}">⚡ ${day.override ? 'Override on' : 'Override'}</button>
         </div>
       </div>`;
   }).join('');
-
-  if (search) attachSlotSearches();
 }
 
-// Wires each slot's search box; picking a meal fills the slot (or adds the snack)
-function attachSlotSearches() {
-  $('plan-grid').querySelectorAll('[data-slot-search]').forEach(input => {
-    const { day, slot, type } = input.dataset;
-    const current = input.value;
-    // Focusing clears the box so the list shows every meal; leaving puts the name back
-    input.addEventListener('focus', () => {
-      input.placeholder = current || input.placeholder;
-      input.value = '';
-    });
-    input.addEventListener('blur', () => { input.value = current; });
-    searchPicker({
-      input,
-      list: input.nextElementSibling,
-      showAllOnEmpty: true,
-      items: () => [...state.meals.filter(m => hasType(m, type)), ...state.meals.filter(m => !hasType(m, type))]
-        .map(m => ({ name: m.name, cals: portionTotals(m).cals, tag: esc((hasType(m, type) ? '' : MEAL_TYPES[m.type]) + dislikeTag(m)).replace(/^ · /, ''), value: m.id })),
-      emptyText: 'No meals match.',
-      onPick: ({ value }) => {
-        const plan = state.plan[day];
-        if (slot === 'snack') { if (plan.snacks.length < MAX_SNACKS) plan.snacks.push(value); }
-        else {
-          plan[slot] = value;
-          delete plan.sizes[slot];
-          delete plan.flex[slot];
-        }
-        commit();
-      }
-    });
-  });
+// Under a main meal: the amounts the planner picked — ↕ ranges, and ⚡ override changes
+function amountsLine(day, slot, size) {
+  const m = mealById(day[slot]);
+  if (!m) return '';
+  const fx = flexOf(day, slot);
+  const picks = slotItems(m, size, fx).filter(p => p.mode === 'range' || fx[p.item.foodId] != null);
+  return picks.length ? `<div class="mt-1 text-[11px] text-slate-400">${picks.map(p => `${p.mode === 'range' ? '↕' : '<span class="text-amber-300">⚡</span>'} ${esc(p.food.name)} <b class="text-slate-300">${fmt(p.grams)}g</b>`).join(' · ')}</div>` : '';
 }
+
+// A day off its targets: calories more than 5% out, or a macro more than 10%
+const dayIsOff = dt => !!state.daily.cals && dt.cals > 0
+  && MACROS.some(([k]) => state.daily[k] > 0 && Math.abs(dt[k] / state.daily[k] - 1) > (k === 'cals' ? 0.05 : 0.1));
