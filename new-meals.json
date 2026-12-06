@@ -1,0 +1,2269 @@
+{
+  "foods": [
+    {
+      "id": "turkey_mince",
+      "name": "Turkey mince (lean)",
+      "category": "meat & fish",
+      "cals": 140,
+      "protein": 21,
+      "carbs": 0,
+      "fat": 6,
+      "fibre": 0,
+      "micros": {
+        "satFat": 1.7,
+        "sugars": 0,
+        "sodium": 70,
+        "calcium": 15,
+        "iron": 1,
+        "magnesium": 25,
+        "potassium": 290,
+        "zinc": 2.5,
+        "vitA": 10,
+        "vitC": 0,
+        "vitD": 0.3,
+        "vitB12": 1.2,
+        "folate": 7,
+        "omega3": 0.05
+      },
+      "packGrams": 500,
+      "packLabel": "500g pack",
+      "pricePerPack": 8,
+      "prep": "pan",
+      "shortLife": true
+    },
+    {
+      "id": "prawns_raw",
+      "name": "Prawns (raw, peeled)",
+      "category": "meat & fish",
+      "cals": 85,
+      "protein": 20,
+      "carbs": 0,
+      "fat": 0.6,
+      "fibre": 0,
+      "micros": {
+        "satFat": 0.1,
+        "sugars": 0,
+        "sodium": 220,
+        "calcium": 60,
+        "iron": 0.4,
+        "magnesium": 35,
+        "potassium": 170,
+        "zinc": 1.3,
+        "vitA": 0,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 1.1,
+        "folate": 3,
+        "omega3": 0.3
+      },
+      "packGrams": 500,
+      "packLabel": "500g frozen bag",
+      "pricePerPack": 14,
+      "prep": "pan"
+    },
+    {
+      "id": "white_fish",
+      "name": "White fish fillets (basa/barramundi)",
+      "category": "meat & fish",
+      "cals": 90,
+      "protein": 19,
+      "carbs": 0,
+      "fat": 1.5,
+      "fibre": 0,
+      "micros": {
+        "satFat": 0.4,
+        "sugars": 0,
+        "sodium": 60,
+        "calcium": 15,
+        "iron": 0.3,
+        "magnesium": 25,
+        "potassium": 330,
+        "zinc": 0.4,
+        "vitA": 10,
+        "vitC": 0,
+        "vitD": 1,
+        "vitB12": 1.2,
+        "folate": 10,
+        "omega3": 0.2
+      },
+      "packGrams": 500,
+      "packLabel": "500g pack",
+      "pricePerPack": 9,
+      "prep": "bake",
+      "shortLife": true
+    },
+    {
+      "id": "smoked_salmon",
+      "name": "Smoked salmon",
+      "category": "meat & fish",
+      "cals": 140,
+      "protein": 21,
+      "carbs": 0,
+      "fat": 6,
+      "fibre": 0,
+      "micros": {
+        "satFat": 1.2,
+        "sugars": 0,
+        "sodium": 1100,
+        "calcium": 10,
+        "iron": 0.6,
+        "magnesium": 25,
+        "potassium": 300,
+        "zinc": 0.4,
+        "vitA": 25,
+        "vitC": 0,
+        "vitD": 6,
+        "vitB12": 3,
+        "folate": 2,
+        "omega3": 1.4
+      },
+      "packGrams": 100,
+      "packLabel": "100g pack",
+      "pricePerPack": 6,
+      "shortLife": true
+    },
+    {
+      "id": "ham_shaved",
+      "name": "Shaved ham (leg)",
+      "category": "meat & fish",
+      "cals": 110,
+      "protein": 18,
+      "carbs": 1.5,
+      "fat": 3.5,
+      "fibre": 0,
+      "micros": {
+        "satFat": 1.2,
+        "sugars": 1,
+        "sodium": 1100,
+        "calcium": 8,
+        "iron": 0.8,
+        "magnesium": 20,
+        "potassium": 300,
+        "zinc": 2,
+        "vitA": 0,
+        "vitC": 0,
+        "vitD": 0.5,
+        "vitB12": 0.6,
+        "folate": 3,
+        "omega3": 0.02
+      },
+      "packGrams": 250,
+      "packLabel": "250g pack",
+      "pricePerPack": 6,
+      "shortLife": true
+    },
+    {
+      "id": "feta",
+      "name": "Feta cheese",
+      "category": "dairy",
+      "cals": 265,
+      "protein": 17,
+      "carbs": 1.5,
+      "fat": 21,
+      "fibre": 0,
+      "micros": {
+        "satFat": 14,
+        "sugars": 1.5,
+        "sodium": 1100,
+        "calcium": 480,
+        "iron": 0.6,
+        "magnesium": 20,
+        "potassium": 60,
+        "zinc": 2.9,
+        "vitA": 120,
+        "vitC": 0,
+        "vitD": 0.4,
+        "vitB12": 1.7,
+        "folate": 30,
+        "omega3": 0.2
+      },
+      "packGrams": 200,
+      "packLabel": "200g block",
+      "pricePerPack": 5.5,
+      "shortLife": true
+    },
+    {
+      "id": "parmesan",
+      "name": "Parmesan (grated)",
+      "category": "dairy",
+      "cals": 400,
+      "protein": 35,
+      "carbs": 0,
+      "fat": 28,
+      "fibre": 0,
+      "micros": {
+        "satFat": 18,
+        "sugars": 0,
+        "sodium": 1500,
+        "calcium": 1100,
+        "iron": 0.8,
+        "magnesium": 40,
+        "potassium": 90,
+        "zinc": 3,
+        "vitA": 200,
+        "vitC": 0,
+        "vitD": 0.5,
+        "vitB12": 1.2,
+        "folate": 7,
+        "omega3": 0.3
+      },
+      "packGrams": 125,
+      "packLabel": "125g bag",
+      "pricePerPack": 5
+    },
+    {
+      "id": "cream_cheese_light",
+      "name": "Cream cheese (light)",
+      "category": "dairy",
+      "cals": 180,
+      "protein": 8,
+      "carbs": 6,
+      "fat": 14,
+      "fibre": 0,
+      "micros": {
+        "satFat": 9,
+        "sugars": 5,
+        "sodium": 400,
+        "calcium": 120,
+        "iron": 0.1,
+        "magnesium": 10,
+        "potassium": 150,
+        "zinc": 0.5,
+        "vitA": 150,
+        "vitC": 0,
+        "vitD": 0.2,
+        "vitB12": 0.3,
+        "folate": 10,
+        "omega3": 0.1
+      },
+      "packGrams": 250,
+      "packLabel": "250g tub",
+      "pricePerPack": 4,
+      "shortLife": true
+    },
+    {
+      "id": "protein_powder",
+      "name": "Whey protein powder",
+      "category": "dry goods",
+      "cals": 390,
+      "protein": 78,
+      "carbs": 6,
+      "fat": 6,
+      "fibre": 1,
+      "micros": {
+        "satFat": 3.5,
+        "sugars": 4,
+        "sodium": 250,
+        "calcium": 450,
+        "iron": 1.5,
+        "magnesium": 100,
+        "potassium": 600,
+        "zinc": 2,
+        "vitA": 0,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 1,
+        "folate": 0,
+        "omega3": 0
+      },
+      "packGrams": 1000,
+      "packLabel": "1kg bag",
+      "pricePerPack": 45
+    },
+    {
+      "id": "chia_seeds",
+      "name": "Chia seeds",
+      "category": "dry goods",
+      "cals": 490,
+      "protein": 17,
+      "carbs": 8,
+      "fat": 31,
+      "fibre": 34,
+      "micros": {
+        "satFat": 3.3,
+        "sugars": 0,
+        "sodium": 15,
+        "calcium": 630,
+        "iron": 7.7,
+        "magnesium": 335,
+        "potassium": 400,
+        "zinc": 4.6,
+        "vitA": 0,
+        "vitC": 1.6,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 49,
+        "omega3": 18
+      },
+      "packGrams": 300,
+      "packLabel": "300g bag",
+      "pricePerPack": 6
+    },
+    {
+      "id": "chickpeas",
+      "name": "Chickpeas (canned, drained)",
+      "category": "dry goods",
+      "cals": 120,
+      "protein": 7,
+      "carbs": 15,
+      "fat": 2.6,
+      "fibre": 6,
+      "micros": {
+        "satFat": 0.3,
+        "sugars": 0.5,
+        "sodium": 250,
+        "calcium": 45,
+        "iron": 1.3,
+        "magnesium": 30,
+        "potassium": 180,
+        "zinc": 1,
+        "vitA": 1,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 50,
+        "omega3": 0.04
+      },
+      "packGrams": 240,
+      "packLabel": "400g can (240g drained)",
+      "pricePerPack": 1.2,
+      "unit": "can",
+      "unitGrams": 240
+    },
+    {
+      "id": "red_lentils",
+      "name": "Red lentils (dry)",
+      "category": "dry goods",
+      "cals": 330,
+      "protein": 24,
+      "carbs": 48,
+      "fat": 1.5,
+      "fibre": 11,
+      "micros": {
+        "satFat": 0.2,
+        "sugars": 2,
+        "sodium": 5,
+        "calcium": 50,
+        "iron": 7,
+        "magnesium": 70,
+        "potassium": 680,
+        "zinc": 3.6,
+        "vitA": 2,
+        "vitC": 2,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 200,
+        "omega3": 0.1
+      },
+      "packGrams": 500,
+      "packLabel": "500g bag",
+      "pricePerPack": 3,
+      "prep": "simmer"
+    },
+    {
+      "id": "brown_rice",
+      "name": "Brown rice (raw)",
+      "category": "dry goods",
+      "cals": 360,
+      "protein": 7.5,
+      "carbs": 76,
+      "fat": 2.7,
+      "fibre": 3.5,
+      "micros": {
+        "satFat": 0.5,
+        "sugars": 0.7,
+        "sodium": 5,
+        "calcium": 20,
+        "iron": 1.5,
+        "magnesium": 140,
+        "potassium": 250,
+        "zinc": 2,
+        "vitA": 0,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 20,
+        "omega3": 0.03
+      },
+      "packGrams": 1000,
+      "packLabel": "1kg bag",
+      "pricePerPack": 3.5,
+      "prep": "boil"
+    },
+    {
+      "id": "egg_noodles",
+      "name": "Egg noodles (dry)",
+      "category": "dry goods",
+      "cals": 380,
+      "protein": 13,
+      "carbs": 72,
+      "fat": 3,
+      "fibre": 3,
+      "micros": {
+        "satFat": 0.8,
+        "sugars": 2,
+        "sodium": 300,
+        "calcium": 30,
+        "iron": 2.5,
+        "magnesium": 50,
+        "potassium": 220,
+        "zinc": 1.4,
+        "vitA": 10,
+        "vitC": 0,
+        "vitD": 0.1,
+        "vitB12": 0.1,
+        "folate": 40,
+        "omega3": 0.05
+      },
+      "packGrams": 450,
+      "packLabel": "450g pack",
+      "pricePerPack": 3,
+      "prep": "boil"
+    },
+    {
+      "id": "panko",
+      "name": "Panko breadcrumbs",
+      "category": "dry goods",
+      "cals": 370,
+      "protein": 12,
+      "carbs": 75,
+      "fat": 2,
+      "fibre": 3,
+      "micros": {
+        "satFat": 0.5,
+        "sugars": 4,
+        "sodium": 450,
+        "calcium": 60,
+        "iron": 3.5,
+        "magnesium": 30,
+        "potassium": 150,
+        "zinc": 0.9,
+        "vitA": 0,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 90,
+        "omega3": 0.05
+      },
+      "packGrams": 200,
+      "packLabel": "200g pack",
+      "pricePerPack": 3
+    },
+    {
+      "id": "passata",
+      "name": "Tomato passata",
+      "category": "dry goods",
+      "cals": 35,
+      "protein": 1.5,
+      "carbs": 6,
+      "fat": 0.2,
+      "fibre": 1.5,
+      "micros": {
+        "satFat": 0,
+        "sugars": 5,
+        "sodium": 250,
+        "calcium": 15,
+        "iron": 0.9,
+        "magnesium": 18,
+        "potassium": 400,
+        "zinc": 0.2,
+        "vitA": 45,
+        "vitC": 10,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 10,
+        "omega3": 0
+      },
+      "packGrams": 700,
+      "packLabel": "700g jar",
+      "pricePerPack": 2.5,
+      "prep": "simmer"
+    },
+    {
+      "id": "coconut_milk_light",
+      "name": "Coconut milk (light)",
+      "category": "dry goods",
+      "cals": 90,
+      "protein": 0.9,
+      "carbs": 2.5,
+      "fat": 8.5,
+      "fibre": 0,
+      "micros": {
+        "satFat": 7.5,
+        "sugars": 2,
+        "sodium": 20,
+        "calcium": 10,
+        "iron": 0.8,
+        "magnesium": 15,
+        "potassium": 100,
+        "zinc": 0.3,
+        "vitA": 0,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 5,
+        "omega3": 0
+      },
+      "packGrams": 400,
+      "packLabel": "400ml can",
+      "pricePerPack": 2.5,
+      "prep": "simmer"
+    },
+    {
+      "id": "curry_paste",
+      "name": "Curry paste (korma/red)",
+      "category": "condiment",
+      "cals": 230,
+      "protein": 3,
+      "carbs": 15,
+      "fat": 17,
+      "fibre": 4,
+      "micros": {
+        "satFat": 2,
+        "sugars": 8,
+        "sodium": 2400,
+        "calcium": 50,
+        "iron": 3,
+        "magnesium": 40,
+        "potassium": 300,
+        "zinc": 0.5,
+        "vitA": 80,
+        "vitC": 2,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 10,
+        "omega3": 0.1
+      },
+      "packGrams": 283,
+      "packLabel": "283g jar",
+      "pricePerPack": 4.5
+    },
+    {
+      "id": "pesto",
+      "name": "Basil pesto",
+      "category": "condiment",
+      "cals": 450,
+      "protein": 5,
+      "carbs": 6,
+      "fat": 45,
+      "fibre": 2,
+      "micros": {
+        "satFat": 6,
+        "sugars": 3,
+        "sodium": 1000,
+        "calcium": 200,
+        "iron": 1.5,
+        "magnesium": 40,
+        "potassium": 200,
+        "zinc": 1,
+        "vitA": 100,
+        "vitC": 2,
+        "vitD": 0,
+        "vitB12": 0.2,
+        "folate": 15,
+        "omega3": 0.3
+      },
+      "packGrams": 190,
+      "packLabel": "190g jar",
+      "pricePerPack": 4.5
+    },
+    {
+      "id": "taco_seasoning",
+      "name": "Taco seasoning",
+      "category": "condiment",
+      "cals": 300,
+      "protein": 8,
+      "carbs": 55,
+      "fat": 4,
+      "fibre": 12,
+      "micros": {
+        "satFat": 0.6,
+        "sugars": 8,
+        "sodium": 6000,
+        "calcium": 200,
+        "iron": 8,
+        "magnesium": 120,
+        "potassium": 1100,
+        "zinc": 1.5,
+        "vitA": 600,
+        "vitC": 5,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 30,
+        "omega3": 0.1
+      },
+      "packGrams": 35,
+      "packLabel": "35g sachet",
+      "pricePerPack": 1.5
+    },
+    {
+      "id": "sesame_oil",
+      "name": "Sesame oil",
+      "category": "condiment",
+      "cals": 884,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 100,
+      "fibre": 0,
+      "micros": {
+        "satFat": 14,
+        "sugars": 0,
+        "sodium": 0,
+        "calcium": 0,
+        "iron": 0,
+        "magnesium": 0,
+        "potassium": 0,
+        "zinc": 0,
+        "vitA": 0,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 0,
+        "omega3": 0.3
+      },
+      "packGrams": 150,
+      "packLabel": "150ml bottle",
+      "pricePerPack": 4
+    },
+    {
+      "id": "hummus",
+      "name": "Hummus",
+      "category": "dairy",
+      "cals": 270,
+      "protein": 7,
+      "carbs": 12,
+      "fat": 22,
+      "fibre": 5,
+      "micros": {
+        "satFat": 2.2,
+        "sugars": 1,
+        "sodium": 450,
+        "calcium": 40,
+        "iron": 1.8,
+        "magnesium": 50,
+        "potassium": 200,
+        "zinc": 1.2,
+        "vitA": 1,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 60,
+        "omega3": 0.15
+      },
+      "packGrams": 200,
+      "packLabel": "200g tub",
+      "pricePerPack": 3.5,
+      "shortLife": true
+    },
+    {
+      "id": "crumpets",
+      "name": "Crumpets",
+      "category": "dry goods",
+      "cals": 190,
+      "protein": 6,
+      "carbs": 38,
+      "fat": 0.7,
+      "fibre": 2,
+      "micros": {
+        "satFat": 0.1,
+        "sugars": 2,
+        "sodium": 600,
+        "calcium": 100,
+        "iron": 1.2,
+        "magnesium": 15,
+        "potassium": 100,
+        "zinc": 0.4,
+        "vitA": 0,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 50,
+        "omega3": 0
+      },
+      "packGrams": 330,
+      "packLabel": "6-pack",
+      "pricePerPack": 3,
+      "unit": "crumpet",
+      "unitGrams": 55,
+      "shortLife": true
+    },
+    {
+      "id": "pita_bread",
+      "name": "Pita bread",
+      "category": "dry goods",
+      "cals": 270,
+      "protein": 9,
+      "carbs": 55,
+      "fat": 1.2,
+      "fibre": 2.2,
+      "micros": {
+        "satFat": 0.2,
+        "sugars": 1.5,
+        "sodium": 500,
+        "calcium": 85,
+        "iron": 2.7,
+        "magnesium": 25,
+        "potassium": 120,
+        "zinc": 0.8,
+        "vitA": 0,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 100,
+        "omega3": 0
+      },
+      "packGrams": 400,
+      "packLabel": "5-pack",
+      "pricePerPack": 3.5,
+      "unit": "pita",
+      "unitGrams": 80,
+      "shortLife": true
+    },
+    {
+      "id": "dark_chocolate",
+      "name": "Dark chocolate (70%)",
+      "category": "dry goods",
+      "cals": 580,
+      "protein": 8,
+      "carbs": 35,
+      "fat": 42,
+      "fibre": 11,
+      "micros": {
+        "satFat": 25,
+        "sugars": 28,
+        "sodium": 20,
+        "calcium": 75,
+        "iron": 11,
+        "magnesium": 230,
+        "potassium": 720,
+        "zinc": 3.3,
+        "vitA": 2,
+        "vitC": 0,
+        "vitD": 0,
+        "vitB12": 0.3,
+        "folate": 0,
+        "omega3": 0.04
+      },
+      "packGrams": 100,
+      "packLabel": "100g block",
+      "pricePerPack": 4.5
+    },
+    {
+      "id": "choc_icecream",
+      "name": "Hershey's chocolate ice cream",
+      "category": "frozen",
+      "cals": 215,
+      "protein": 3.8,
+      "carbs": 26,
+      "fat": 11,
+      "fibre": 1.2,
+      "micros": {
+        "satFat": 7,
+        "sugars": 22,
+        "sodium": 70,
+        "calcium": 110,
+        "iron": 0.9,
+        "magnesium": 30,
+        "potassium": 220,
+        "zinc": 0.6,
+        "vitA": 90,
+        "vitC": 0,
+        "vitD": 0.1,
+        "vitB12": 0.3,
+        "folate": 5,
+        "omega3": 0.05
+      },
+      "packGrams": 500,
+      "packLabel": "1L tub (~500g)",
+      "pricePerPack": 9
+    },
+    {
+      "id": "apple_strudel",
+      "name": "Apple strudel (frozen, store-bought)",
+      "category": "frozen",
+      "cals": 255,
+      "protein": 3,
+      "carbs": 34,
+      "fat": 12,
+      "fibre": 1.8,
+      "micros": {
+        "satFat": 6,
+        "sugars": 15,
+        "sodium": 180,
+        "calcium": 15,
+        "iron": 0.8,
+        "magnesium": 8,
+        "potassium": 90,
+        "zinc": 0.2,
+        "vitA": 20,
+        "vitC": 1,
+        "vitD": 0,
+        "vitB12": 0,
+        "folate": 8,
+        "omega3": 0.05
+      },
+      "packGrams": 600,
+      "packLabel": "600g strudel",
+      "pricePerPack": 7,
+      "prep": "bake"
+    }
+  ],
+  "meals": [
+    {
+      "id": "bf_overnight",
+      "name": "Protein Overnight Oats",
+      "type": "breakfast",
+      "types": [
+        "breakfast"
+      ],
+      "servings": 1,
+      "fridgeDays": 4,
+      "freezes": false,
+      "prepAhead": true,
+      "items": [
+        {
+          "food": "Rolled oats",
+          "foodId": "rolled_oats",
+          "grams": 50,
+          "mode": "ratio"
+        },
+        {
+          "food": "Greek yoghurt (natural)",
+          "foodId": "greek_yoghurt",
+          "grams": 150,
+          "mode": "ratio"
+        },
+        {
+          "food": "Full cream milk",
+          "foodId": "milk_full_cream",
+          "grams": 100,
+          "mode": "ratio"
+        },
+        {
+          "food": "Chia seeds",
+          "foodId": "chia_seeds",
+          "grams": 10,
+          "mode": "range",
+          "min": 0,
+          "max": 20
+        },
+        {
+          "food": "Whey protein powder",
+          "foodId": "protein_powder",
+          "grams": 20,
+          "mode": "range",
+          "min": 0,
+          "max": 40
+        },
+        {
+          "food": "Frozen mixed berries",
+          "foodId": "frozen_berries",
+          "grams": 80,
+          "mode": "fixed"
+        },
+        {
+          "food": "Honey",
+          "foodId": "honey",
+          "grams": 5,
+          "mode": "range",
+          "min": 0,
+          "max": 15
+        }
+      ]
+    },
+    {
+      "id": "bf_eggmuffins",
+      "name": "Veggie & Feta Egg Muffins (6)",
+      "type": "breakfast",
+      "types": [
+        "breakfast",
+        "snack"
+      ],
+      "servings": 6,
+      "fridgeDays": 4,
+      "freezes": true,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Eggs",
+          "foodId": "egg",
+          "grams": 600,
+          "mode": "ratio"
+        },
+        {
+          "food": "Baby spinach",
+          "foodId": "baby_spinach",
+          "grams": 100,
+          "mode": "ratio"
+        },
+        {
+          "food": "Red capsicum",
+          "foodId": "capsicum",
+          "grams": 150,
+          "mode": "ratio"
+        },
+        {
+          "food": "Feta cheese",
+          "foodId": "feta",
+          "grams": 80,
+          "mode": "ratio"
+        },
+        {
+          "food": "Spring onion",
+          "foodId": "spring_onion",
+          "grams": 30,
+          "mode": "ratio"
+        },
+        {
+          "food": "Black pepper (ground)",
+          "foodId": "black_pepper",
+          "grams": 1,
+          "mode": "ratio"
+        },
+        {
+          "food": "Wholemeal bread",
+          "foodId": "wholemeal_bread",
+          "grams": 0,
+          "mode": "range",
+          "min": 0,
+          "max": 70
+        }
+      ]
+    },
+    {
+      "id": "bf_crumpets",
+      "name": "Crumpets, Peanut Butter & Banana",
+      "type": "breakfast",
+      "types": [
+        "breakfast",
+        "snack"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Crumpets",
+          "foodId": "crumpets",
+          "grams": 110,
+          "mode": "fixed"
+        },
+        {
+          "food": "Peanut butter (smooth)",
+          "foodId": "peanut_butter",
+          "grams": 20,
+          "mode": "range",
+          "min": 10,
+          "max": 35
+        },
+        {
+          "food": "Banana",
+          "foodId": "banana",
+          "grams": 120,
+          "mode": "fixed"
+        },
+        {
+          "food": "Honey",
+          "foodId": "honey",
+          "grams": 0,
+          "mode": "range",
+          "min": 0,
+          "max": 10
+        }
+      ]
+    },
+    {
+      "id": "bf_toastie",
+      "name": "Ham, Cheese & Tomato Toastie",
+      "type": "breakfast",
+      "types": [
+        "breakfast",
+        "lunch"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Wholemeal bread",
+          "foodId": "wholemeal_bread",
+          "grams": 80,
+          "mode": "fixed"
+        },
+        {
+          "food": "Shaved ham (leg)",
+          "foodId": "ham_shaved",
+          "grams": 60,
+          "mode": "range",
+          "min": 40,
+          "max": 100
+        },
+        {
+          "food": "Cheddar cheese (tasty)",
+          "foodId": "cheddar",
+          "grams": 20,
+          "mode": "range",
+          "min": 10,
+          "max": 30
+        },
+        {
+          "food": "Tomato",
+          "foodId": "tomato",
+          "grams": 60,
+          "mode": "fixed"
+        },
+        {
+          "food": "Butter",
+          "foodId": "butter",
+          "grams": 5,
+          "mode": "range",
+          "min": 0,
+          "max": 10
+        }
+      ]
+    },
+    {
+      "id": "bf_salmonbagel",
+      "name": "Smoked Salmon & Cream Cheese Bagel",
+      "type": "breakfast",
+      "types": [
+        "breakfast",
+        "lunch"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Bagels (plain)",
+          "foodId": "bagels",
+          "grams": 85,
+          "mode": "fixed"
+        },
+        {
+          "food": "Cream cheese (light)",
+          "foodId": "cream_cheese_light",
+          "grams": 30,
+          "mode": "range",
+          "min": 15,
+          "max": 45
+        },
+        {
+          "food": "Smoked salmon",
+          "foodId": "smoked_salmon",
+          "grams": 50,
+          "mode": "range",
+          "min": 30,
+          "max": 100
+        },
+        {
+          "food": "Rocket",
+          "foodId": "rocket",
+          "grams": 15,
+          "mode": "fixed"
+        },
+        {
+          "food": "Lemon",
+          "foodId": "lemon",
+          "grams": 10,
+          "mode": "fixed"
+        },
+        {
+          "food": "Black pepper (ground)",
+          "foodId": "black_pepper",
+          "grams": 0.5,
+          "mode": "fixed"
+        }
+      ]
+    },
+    {
+      "id": "ld_tacobowl",
+      "name": "Turkey Taco Rice Bowls",
+      "type": "lunch",
+      "types": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 5,
+      "fridgeDays": 4,
+      "freezes": true,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Turkey mince (lean)",
+          "foodId": "turkey_mince",
+          "grams": 1000,
+          "mode": "ratio"
+        },
+        {
+          "food": "Brown rice (raw)",
+          "foodId": "brown_rice",
+          "grams": 320,
+          "mode": "ratio"
+        },
+        {
+          "food": "Red kidney beans (canned, drained)",
+          "foodId": "kidney_beans",
+          "grams": 240,
+          "mode": "ratio"
+        },
+        {
+          "food": "Sweet corn",
+          "foodId": "sweet_corn",
+          "grams": 250,
+          "mode": "ratio"
+        },
+        {
+          "food": "Brown onion",
+          "foodId": "onion",
+          "grams": 150,
+          "mode": "ratio"
+        },
+        {
+          "food": "Red capsicum",
+          "foodId": "capsicum",
+          "grams": 200,
+          "mode": "ratio"
+        },
+        {
+          "food": "Taco seasoning",
+          "foodId": "taco_seasoning",
+          "grams": 35,
+          "mode": "ratio"
+        },
+        {
+          "food": "Olive oil",
+          "foodId": "olive_oil",
+          "grams": 15,
+          "mode": "ratio"
+        },
+        {
+          "food": "Salad mix",
+          "foodId": "salad_mix",
+          "grams": 40,
+          "mode": "fixed"
+        },
+        {
+          "food": "Avocado",
+          "foodId": "avocado",
+          "grams": 40,
+          "mode": "range",
+          "min": 0,
+          "max": 80
+        },
+        {
+          "food": "Greek yoghurt (natural)",
+          "foodId": "greek_yoghurt",
+          "grams": 30,
+          "mode": "range",
+          "min": 0,
+          "max": 60
+        }
+      ]
+    },
+    {
+      "id": "ld_chickpeacurry",
+      "name": "Chickpea & Spinach Curry",
+      "type": "lunch",
+      "types": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 4,
+      "fridgeDays": 4,
+      "freezes": true,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Chickpeas (canned, drained)",
+          "foodId": "chickpeas",
+          "grams": 960,
+          "mode": "ratio"
+        },
+        {
+          "food": "Diced tomatoes (canned)",
+          "foodId": "canned_tomatoes",
+          "grams": 400,
+          "mode": "ratio"
+        },
+        {
+          "food": "Coconut milk (light)",
+          "foodId": "coconut_milk_light",
+          "grams": 400,
+          "mode": "ratio"
+        },
+        {
+          "food": "Curry paste (korma/red)",
+          "foodId": "curry_paste",
+          "grams": 70,
+          "mode": "ratio"
+        },
+        {
+          "food": "Brown onion",
+          "foodId": "onion",
+          "grams": 150,
+          "mode": "ratio"
+        },
+        {
+          "food": "Garlic (fresh)",
+          "foodId": "garlic",
+          "grams": 15,
+          "mode": "ratio"
+        },
+        {
+          "food": "Ginger (fresh)",
+          "foodId": "ginger",
+          "grams": 10,
+          "mode": "ratio"
+        },
+        {
+          "food": "English spinach",
+          "foodId": "spinach",
+          "grams": 200,
+          "mode": "ratio"
+        },
+        {
+          "food": "Olive oil",
+          "foodId": "olive_oil",
+          "grams": 10,
+          "mode": "ratio"
+        },
+        {
+          "food": "White rice (raw)",
+          "foodId": "white_rice",
+          "grams": 75,
+          "mode": "range",
+          "min": 50,
+          "max": 120
+        },
+        {
+          "food": "Greek yoghurt (natural)",
+          "foodId": "greek_yoghurt",
+          "grams": 30,
+          "mode": "range",
+          "min": 0,
+          "max": 60
+        }
+      ]
+    },
+    {
+      "id": "ld_lentilsoup",
+      "name": "Red Lentil & Veg Soup",
+      "type": "lunch",
+      "types": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 5,
+      "fridgeDays": 4,
+      "freezes": true,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Red lentils (dry)",
+          "foodId": "red_lentils",
+          "grams": 300,
+          "mode": "ratio"
+        },
+        {
+          "food": "Carrot",
+          "foodId": "carrot",
+          "grams": 300,
+          "mode": "ratio"
+        },
+        {
+          "food": "Brown onion",
+          "foodId": "onion",
+          "grams": 200,
+          "mode": "ratio"
+        },
+        {
+          "food": "Celery",
+          "foodId": "celery",
+          "grams": 150,
+          "mode": "ratio"
+        },
+        {
+          "food": "Diced tomatoes (canned)",
+          "foodId": "canned_tomatoes",
+          "grams": 400,
+          "mode": "ratio"
+        },
+        {
+          "food": "Garlic (fresh)",
+          "foodId": "garlic",
+          "grams": 15,
+          "mode": "ratio"
+        },
+        {
+          "food": "Ground cumin",
+          "foodId": "cumin",
+          "grams": 6,
+          "mode": "ratio"
+        },
+        {
+          "food": "Olive oil",
+          "foodId": "olive_oil",
+          "grams": 15,
+          "mode": "ratio"
+        },
+        {
+          "food": "Salt",
+          "foodId": "salt",
+          "grams": 4,
+          "mode": "ratio"
+        },
+        {
+          "food": "Wholemeal bread",
+          "foodId": "wholemeal_bread",
+          "grams": 40,
+          "mode": "range",
+          "min": 0,
+          "max": 80
+        },
+        {
+          "food": "Greek yoghurt (natural)",
+          "foodId": "greek_yoghurt",
+          "grams": 0,
+          "mode": "range",
+          "min": 0,
+          "max": 50
+        }
+      ]
+    },
+    {
+      "id": "ld_meatballs",
+      "name": "Turkey Meatballs in Tomato Sauce",
+      "type": "lunch",
+      "types": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 5,
+      "fridgeDays": 4,
+      "freezes": true,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Turkey mince (lean)",
+          "foodId": "turkey_mince",
+          "grams": 1000,
+          "mode": "ratio"
+        },
+        {
+          "food": "Panko breadcrumbs",
+          "foodId": "panko",
+          "grams": 60,
+          "mode": "ratio"
+        },
+        {
+          "food": "Eggs",
+          "foodId": "egg",
+          "grams": 50,
+          "mode": "ratio"
+        },
+        {
+          "food": "Parmesan (grated)",
+          "foodId": "parmesan",
+          "grams": 30,
+          "mode": "ratio"
+        },
+        {
+          "food": "Tomato passata",
+          "foodId": "passata",
+          "grams": 700,
+          "mode": "ratio"
+        },
+        {
+          "food": "Brown onion",
+          "foodId": "onion",
+          "grams": 100,
+          "mode": "ratio"
+        },
+        {
+          "food": "Garlic (fresh)",
+          "foodId": "garlic",
+          "grams": 15,
+          "mode": "ratio"
+        },
+        {
+          "food": "Dried mixed herbs",
+          "foodId": "mixed_herbs",
+          "grams": 5,
+          "mode": "ratio"
+        },
+        {
+          "food": "Olive oil",
+          "foodId": "olive_oil",
+          "grams": 10,
+          "mode": "ratio"
+        },
+        {
+          "food": "Pasta (dry)",
+          "foodId": "pasta",
+          "grams": 80,
+          "mode": "range",
+          "min": 50,
+          "max": 120
+        },
+        {
+          "food": "Parmesan (grated)",
+          "foodId": "parmesan",
+          "grams": 5,
+          "mode": "range",
+          "min": 0,
+          "max": 15
+        }
+      ]
+    },
+    {
+      "id": "ld_gyros",
+      "name": "Greek Chicken Gyros Bowls",
+      "type": "lunch",
+      "types": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 4,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Chicken thigh fillets",
+          "foodId": "chicken_thigh",
+          "grams": 800,
+          "mode": "ratio"
+        },
+        {
+          "food": "Greek yoghurt (natural)",
+          "foodId": "greek_yoghurt",
+          "grams": 200,
+          "mode": "ratio"
+        },
+        {
+          "food": "Cucumber (Lebanese)",
+          "foodId": "cucumber",
+          "grams": 300,
+          "mode": "ratio"
+        },
+        {
+          "food": "Cherry tomatoes",
+          "foodId": "cherry_tomato",
+          "grams": 300,
+          "mode": "ratio"
+        },
+        {
+          "food": "Red onion",
+          "foodId": "red_onion",
+          "grams": 100,
+          "mode": "ratio"
+        },
+        {
+          "food": "Feta cheese",
+          "foodId": "feta",
+          "grams": 100,
+          "mode": "ratio"
+        },
+        {
+          "food": "Garlic (fresh)",
+          "foodId": "garlic",
+          "grams": 10,
+          "mode": "ratio"
+        },
+        {
+          "food": "Lemon",
+          "foodId": "lemon",
+          "grams": 60,
+          "mode": "ratio"
+        },
+        {
+          "food": "Dried mixed herbs",
+          "foodId": "mixed_herbs",
+          "grams": 5,
+          "mode": "ratio"
+        },
+        {
+          "food": "Olive oil",
+          "foodId": "olive_oil",
+          "grams": 20,
+          "mode": "ratio"
+        },
+        {
+          "food": "Pita bread",
+          "foodId": "pita_bread",
+          "grams": 80,
+          "mode": "range",
+          "min": 0,
+          "max": 160
+        }
+      ]
+    },
+    {
+      "id": "ld_prawnnoodles",
+      "name": "Prawn & Veg Stir-Fried Noodles",
+      "type": "lunch",
+      "types": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 4,
+      "fridgeDays": 2,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Prawns (raw, peeled)",
+          "foodId": "prawns_raw",
+          "grams": 500,
+          "mode": "ratio"
+        },
+        {
+          "food": "Egg noodles (dry)",
+          "foodId": "egg_noodles",
+          "grams": 300,
+          "mode": "ratio"
+        },
+        {
+          "food": "Bok choy",
+          "foodId": "bok_choy",
+          "grams": 300,
+          "mode": "ratio"
+        },
+        {
+          "food": "Red capsicum",
+          "foodId": "capsicum",
+          "grams": 200,
+          "mode": "ratio"
+        },
+        {
+          "food": "Snow peas",
+          "foodId": "snow_peas",
+          "grams": 150,
+          "mode": "ratio"
+        },
+        {
+          "food": "Soy sauce (salt reduced)",
+          "foodId": "soy_sauce",
+          "grams": 45,
+          "mode": "ratio"
+        },
+        {
+          "food": "Oyster sauce",
+          "foodId": "wa95r8pc",
+          "grams": 40,
+          "mode": "ratio"
+        },
+        {
+          "food": "Sesame oil",
+          "foodId": "sesame_oil",
+          "grams": 10,
+          "mode": "ratio"
+        },
+        {
+          "food": "Garlic (fresh)",
+          "foodId": "garlic",
+          "grams": 15,
+          "mode": "ratio"
+        },
+        {
+          "food": "Ginger (fresh)",
+          "foodId": "ginger",
+          "grams": 15,
+          "mode": "ratio"
+        },
+        {
+          "food": "Spring onion",
+          "foodId": "spring_onion",
+          "grams": 30,
+          "mode": "ratio"
+        }
+      ]
+    },
+    {
+      "id": "ld_pestopasta",
+      "name": "Pesto Chicken Pasta Salad",
+      "type": "lunch",
+      "types": [
+        "lunch"
+      ],
+      "servings": 4,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Chicken breast (skinless)",
+          "foodId": "chicken_breast",
+          "grams": 500,
+          "mode": "ratio"
+        },
+        {
+          "food": "Pasta (dry)",
+          "foodId": "pasta",
+          "grams": 400,
+          "mode": "ratio"
+        },
+        {
+          "food": "Basil pesto",
+          "foodId": "pesto",
+          "grams": 100,
+          "mode": "ratio"
+        },
+        {
+          "food": "Cherry tomatoes",
+          "foodId": "cherry_tomato",
+          "grams": 250,
+          "mode": "ratio"
+        },
+        {
+          "food": "Rocket",
+          "foodId": "rocket",
+          "grams": 80,
+          "mode": "ratio"
+        },
+        {
+          "food": "Parmesan (grated)",
+          "foodId": "parmesan",
+          "grams": 30,
+          "mode": "ratio"
+        },
+        {
+          "food": "Lemon",
+          "foodId": "lemon",
+          "grams": 30,
+          "mode": "ratio"
+        }
+      ]
+    },
+    {
+      "id": "d_fish",
+      "name": "Lemon Garlic Fish, Rice & Beans",
+      "type": "dinner",
+      "types": [
+        "dinner"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "White fish fillets (basa/barramundi)",
+          "foodId": "white_fish",
+          "grams": 200,
+          "mode": "ratio"
+        },
+        {
+          "food": "White rice (raw)",
+          "foodId": "white_rice",
+          "grams": 75,
+          "mode": "range",
+          "min": 50,
+          "max": 120
+        },
+        {
+          "food": "Green beans",
+          "foodId": "green_beans",
+          "grams": 150,
+          "mode": "fixed"
+        },
+        {
+          "food": "Lemon",
+          "foodId": "lemon",
+          "grams": 20,
+          "mode": "fixed"
+        },
+        {
+          "food": "Garlic (fresh)",
+          "foodId": "garlic",
+          "grams": 5,
+          "mode": "fixed"
+        },
+        {
+          "food": "Olive oil",
+          "foodId": "olive_oil",
+          "grams": 5,
+          "mode": "range",
+          "min": 0,
+          "max": 10
+        },
+        {
+          "food": "Salt",
+          "foodId": "salt",
+          "grams": 0.5,
+          "mode": "fixed"
+        }
+      ]
+    },
+    {
+      "id": "d_parmi",
+      "name": "Crumbed Chicken Parmi & Salad",
+      "type": "dinner",
+      "types": [
+        "dinner"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": true,
+      "prepAhead": true,
+      "items": [
+        {
+          "food": "Chicken breast (skinless)",
+          "foodId": "chicken_breast",
+          "grams": 200,
+          "mode": "ratio"
+        },
+        {
+          "food": "Panko breadcrumbs",
+          "foodId": "panko",
+          "grams": 25,
+          "mode": "fixed"
+        },
+        {
+          "food": "Eggs",
+          "foodId": "egg",
+          "grams": 25,
+          "mode": "fixed"
+        },
+        {
+          "food": "Tomato passata",
+          "foodId": "passata",
+          "grams": 60,
+          "mode": "range",
+          "min": 40,
+          "max": 100
+        },
+        {
+          "food": "Mozzarella (grated)",
+          "foodId": "mozzarella",
+          "grams": 30,
+          "mode": "range",
+          "min": 15,
+          "max": 50
+        },
+        {
+          "food": "Oven chips (frozen)",
+          "foodId": "oven_chips",
+          "grams": 150,
+          "mode": "range",
+          "min": 0,
+          "max": 250
+        },
+        {
+          "food": "Salad mix",
+          "foodId": "salad_mix",
+          "grams": 60,
+          "mode": "fixed"
+        },
+        {
+          "food": "Cherry tomatoes",
+          "foodId": "cherry_tomato",
+          "grams": 60,
+          "mode": "fixed"
+        }
+      ]
+    },
+    {
+      "id": "s_hummus",
+      "name": "Hummus & Veggie Sticks",
+      "type": "snack",
+      "types": [
+        "snack"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Hummus",
+          "foodId": "hummus",
+          "grams": 50,
+          "mode": "range",
+          "min": 30,
+          "max": 80
+        },
+        {
+          "food": "Carrot",
+          "foodId": "carrot",
+          "grams": 80,
+          "mode": "fixed"
+        },
+        {
+          "food": "Cucumber (Lebanese)",
+          "foodId": "cucumber",
+          "grams": 80,
+          "mode": "fixed"
+        },
+        {
+          "food": "Red capsicum",
+          "foodId": "capsicum",
+          "grams": 60,
+          "mode": "fixed"
+        }
+      ]
+    },
+    {
+      "id": "s_shake",
+      "name": "Protein Shake & Banana",
+      "type": "snack",
+      "types": [
+        "snack",
+        "breakfast"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Whey protein powder",
+          "foodId": "protein_powder",
+          "grams": 30,
+          "mode": "ratio"
+        },
+        {
+          "food": "Full cream milk",
+          "foodId": "milk_full_cream",
+          "grams": 250,
+          "mode": "ratio"
+        },
+        {
+          "food": "Banana",
+          "foodId": "banana",
+          "grams": 120,
+          "mode": "range",
+          "min": 0,
+          "max": 120
+        }
+      ]
+    },
+    {
+      "id": "s_choc",
+      "name": "Dark Chocolate & Strawberries",
+      "type": "snack",
+      "types": [
+        "snack"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Dark chocolate (70%)",
+          "foodId": "dark_chocolate",
+          "grams": 15,
+          "mode": "range",
+          "min": 10,
+          "max": 25
+        },
+        {
+          "food": "Strawberries",
+          "foodId": "strawberries",
+          "grams": 150,
+          "mode": "fixed"
+        }
+      ]
+    },
+    {
+      "id": "s_cottagepine",
+      "name": "Cottage Cheese & Pineapple",
+      "type": "snack",
+      "types": [
+        "snack"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Cottage cheese",
+          "foodId": "cottage_cheese",
+          "grams": 150,
+          "mode": "range",
+          "min": 100,
+          "max": 200
+        },
+        {
+          "food": "Pineapple",
+          "foodId": "pineapple",
+          "grams": 100,
+          "mode": "fixed"
+        }
+      ]
+    },
+    {
+      "id": "bf_cottagepancakes",
+      "name": "Cottage Cheese Pancakes",
+      "type": "breakfast",
+      "types": [
+        "breakfast"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": true,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Cottage cheese",
+          "foodId": "cottage_cheese",
+          "grams": 150,
+          "mode": "ratio"
+        },
+        {
+          "food": "Eggs",
+          "foodId": "egg",
+          "grams": 100,
+          "mode": "ratio"
+        },
+        {
+          "food": "Rolled oats",
+          "foodId": "rolled_oats",
+          "grams": 50,
+          "mode": "ratio"
+        },
+        {
+          "food": "Banana",
+          "foodId": "banana",
+          "grams": 60,
+          "mode": "fixed"
+        },
+        {
+          "food": "Olive oil",
+          "foodId": "olive_oil",
+          "grams": 3,
+          "mode": "range",
+          "min": 0,
+          "max": 6
+        },
+        {
+          "food": "Frozen mixed berries",
+          "foodId": "frozen_berries",
+          "grams": 80,
+          "mode": "range",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "food": "Greek yoghurt (natural)",
+          "foodId": "greek_yoghurt",
+          "grams": 50,
+          "mode": "range",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "food": "Honey",
+          "foodId": "honey",
+          "grams": 10,
+          "mode": "range",
+          "min": 0,
+          "max": 20
+        }
+      ]
+    },
+    {
+      "id": "ld_beefsweetpotato",
+      "name": "Sweet Potato, Beef & Cottage Cheese Bowls",
+      "type": "lunch",
+      "types": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 4,
+      "fridgeDays": 4,
+      "freezes": true,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Beef mince (5 star / lean)",
+          "foodId": "beef_mince_premium",
+          "grams": 800,
+          "mode": "ratio"
+        },
+        {
+          "food": "Sweet potato",
+          "foodId": "sweet_potato",
+          "grams": 1000,
+          "mode": "ratio"
+        },
+        {
+          "food": "Brown onion",
+          "foodId": "onion",
+          "grams": 150,
+          "mode": "ratio"
+        },
+        {
+          "food": "Garlic (fresh)",
+          "foodId": "garlic",
+          "grams": 10,
+          "mode": "ratio"
+        },
+        {
+          "food": "Smoked paprika",
+          "foodId": "paprika",
+          "grams": 6,
+          "mode": "ratio"
+        },
+        {
+          "food": "Ground cumin",
+          "foodId": "cumin",
+          "grams": 5,
+          "mode": "ratio"
+        },
+        {
+          "food": "Olive oil",
+          "foodId": "olive_oil",
+          "grams": 15,
+          "mode": "ratio"
+        },
+        {
+          "food": "Salt",
+          "foodId": "salt",
+          "grams": 3,
+          "mode": "ratio"
+        },
+        {
+          "food": "Cottage cheese",
+          "foodId": "cottage_cheese",
+          "grams": 100,
+          "mode": "range",
+          "min": 0,
+          "max": 150
+        },
+        {
+          "food": "Baby spinach",
+          "foodId": "baby_spinach",
+          "grams": 30,
+          "mode": "fixed"
+        },
+        {
+          "food": "Sriracha",
+          "foodId": "sriracha",
+          "grams": 0,
+          "mode": "range",
+          "min": 0,
+          "max": 10
+        }
+      ]
+    },
+    {
+      "id": "l_chickenfeta",
+      "name": "Chicken & Feta Salad",
+      "type": "lunch",
+      "types": [
+        "lunch",
+        "dinner"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Chicken breast (skinless)",
+          "foodId": "chicken_breast",
+          "grams": 150,
+          "mode": "ratio"
+        },
+        {
+          "food": "Feta cheese",
+          "foodId": "feta",
+          "grams": 40,
+          "mode": "range",
+          "min": 20,
+          "max": 60
+        },
+        {
+          "food": "Salad mix",
+          "foodId": "salad_mix",
+          "grams": 60,
+          "mode": "fixed"
+        },
+        {
+          "food": "Cucumber (Lebanese)",
+          "foodId": "cucumber",
+          "grams": 80,
+          "mode": "fixed"
+        },
+        {
+          "food": "Cherry tomatoes",
+          "foodId": "cherry_tomato",
+          "grams": 80,
+          "mode": "fixed"
+        },
+        {
+          "food": "Red onion",
+          "foodId": "red_onion",
+          "grams": 20,
+          "mode": "fixed"
+        },
+        {
+          "food": "Avocado",
+          "foodId": "avocado",
+          "grams": 0,
+          "mode": "range",
+          "min": 0,
+          "max": 60
+        },
+        {
+          "food": "Olive oil",
+          "foodId": "olive_oil",
+          "grams": 10,
+          "mode": "range",
+          "min": 0,
+          "max": 15
+        },
+        {
+          "food": "Lemon",
+          "foodId": "lemon",
+          "grams": 10,
+          "mode": "fixed"
+        },
+        {
+          "food": "Black pepper (ground)",
+          "foodId": "black_pepper",
+          "grams": 0.5,
+          "mode": "fixed"
+        }
+      ]
+    },
+    {
+      "id": "s_icecream",
+      "name": "Hershey's Chocolate Ice Cream",
+      "type": "snack",
+      "types": [
+        "snack"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Hershey's chocolate ice cream",
+          "foodId": "choc_icecream",
+          "grams": 100,
+          "mode": "range",
+          "min": 50,
+          "max": 150
+        },
+        {
+          "food": "Strawberries",
+          "foodId": "strawberries",
+          "grams": 0,
+          "mode": "range",
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    {
+      "id": "s_strudel",
+      "name": "Apple Strudel",
+      "type": "snack",
+      "types": [
+        "snack"
+      ],
+      "servings": 1,
+      "fridgeDays": 3,
+      "freezes": false,
+      "prepAhead": false,
+      "items": [
+        {
+          "food": "Apple strudel (frozen, store-bought)",
+          "foodId": "apple_strudel",
+          "grams": 100,
+          "mode": "range",
+          "min": 75,
+          "max": 150
+        },
+        {
+          "food": "Greek yoghurt (natural)",
+          "foodId": "greek_yoghurt",
+          "grams": 50,
+          "mode": "range",
+          "min": 0,
+          "max": 100
+        },
+        {
+          "food": "Hershey's chocolate ice cream",
+          "foodId": "choc_icecream",
+          "grams": 0,
+          "mode": "range",
+          "min": 0,
+          "max": 60
+        }
+      ]
+    }
+  ],
+  "supplements": [
+    {
+      "id": "supp_creatine",
+      "name": "Creatine monohydrate",
+      "dose": 5,
+      "doseUnit": "g",
+      "timing": "any",
+      "servingsPerPack": 100,
+      "pricePerPack": 35,
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0
+    },
+    {
+      "id": "supp_vitd",
+      "name": "Vitamin D3 (1000 IU)",
+      "dose": 1,
+      "doseUnit": "capsule",
+      "timing": "breakfast",
+      "servingsPerPack": 250,
+      "pricePerPack": 15,
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "micros": {
+        "vitD": 25
+      }
+    },
+    {
+      "id": "supp_fish_oil",
+      "name": "Fish oil (1000 mg capsules)",
+      "dose": 2,
+      "doseUnit": "capsule",
+      "timing": "dinner",
+      "servingsPerPack": 100,
+      "pricePerPack": 20,
+      "kcal": 18,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 2,
+      "micros": {
+        "omega3": 0.6
+      }
+    },
+    {
+      "id": "supp_magnesium",
+      "name": "Magnesium glycinate",
+      "dose": 1,
+      "doseUnit": "capsule",
+      "timing": "bed",
+      "servingsPerPack": 120,
+      "pricePerPack": 25,
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "micros": {
+        "magnesium": 200
+      }
+    }
+  ]
+}
