@@ -91,7 +91,8 @@ function applyState(data) {
       ...m, servings: m.servings > 0 ? m.servings : 1,
       fridgeDays: m.fridgeDays >= 1 ? Math.min(7, Math.round(m.fridgeDays)) : 3,
       freezes: typeof m.freezes === 'boolean' ? m.freezes : false,
-      prepAhead: m.prepAhead === true
+      prepAhead: m.prepAhead === true,
+      method: methodText(m.method) // older saves have none
     };
   });
   // Each ingredient's snapshot is refreshed from its basket food (meals saved before snapshots get one)
@@ -210,6 +211,10 @@ function weekly() {
 }
 // An ingredient's data: the basket food, or the snapshot kept on the meal if that food was removed
 const itemFood = i => foodById(i.foodId) || i.snap || null;
+// A meal's method: kept as text, one step per line. Accepts a list of steps too (from JSON)
+const methodText = x => (Array.isArray(x) ? x.join('\n') : typeof x === 'string' ? x : '').trim();
+// The method as steps, without any numbers or bullets people typed ("1. Roast…" → "Roast…")
+const methodSteps = m => methodText(m && m.method).split('\n').map(s => s.replace(/^\s*(?:\d+\s*[.)]|[-*•])\s*/, '').trim()).filter(Boolean);
 const snapOf = f => ({
   name: f.name, ...Object.fromEntries(MACROS.map(([k]) => [k, f[k] || 0])),
   ...(f.fibre != null ? { fibre: f.fibre } : {}),

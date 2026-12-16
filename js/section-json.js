@@ -68,7 +68,9 @@ function mergeMeals(list, idFor = {}) {
       id: mine ? mine.id : raw.id != null && !mealById(String(raw.id)) ? String(raw.id) : uid(),
       name, type: types[0], types, servings: Number(raw.servings) > 0 ? Number(raw.servings) : 1,
       fridgeDays: Number(raw.fridgeDays) >= 1 ? Math.min(7, Math.round(raw.fridgeDays)) : 3,
-      freezes: raw.freezes === true, prepAhead: raw.prepAhead === true, items
+      freezes: raw.freezes === true, prepAhead: raw.prepAhead === true,
+      // A method as text or a list of steps; an update without one keeps the meal's own
+      method: raw.method != null ? methodText(raw.method) : mine ? mine.method || '' : '', items
     };
     if (mine) { state.meals[state.meals.indexOf(mine)] = meal; updated++; } else { state.meals.push(meal); added++; }
   });
@@ -147,7 +149,7 @@ const SECTION_JSON = {
   },
   meals: {
     title: '{ } Add meals from JSON',
-    help: 'Adds meals. Everything else stays as it is. Each ingredient needs a food from your pantry: give its <code>foodId</code>, or its name as <code>"food"</code>. You can include a <code>"foods"</code> list too, and those go in the pantry first, and a <code>"supplements"</code> list. A meal with the same name as one you have replaces it.',
+    help: 'Adds meals. Everything else stays as it is. Each ingredient needs a food from your pantry: give its <code>foodId</code>, or its name as <code>"food"</code>. You can include a <code>"foods"</code> list too, and those go in the pantry first, and a <code>"supplements"</code> list. A <code>"method"</code> (text, one step per line, or a list of steps) shows on the 📦 Boxes card. A meal with the same name as one you have replaces it.',
     sample: '[\n  { "name": "Yoghurt bowl", "type": "breakfast",\n    "items": [ { "food": "Greek yoghurt", "grams": 200 }, { "food": "Banana", "grams": 100 } ] }\n]'
   },
   supplements: {

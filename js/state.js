@@ -75,6 +75,7 @@ let pendingDelete = null; // basket food id waiting for "Remove anyway"
 let eraseArmed = false; // first click on Erase everything arms it for 4 seconds
 let eraseTimer = null;
 let pantryQuery = ''; // view-only: the pantry search box
+let mealQuery = ''; // view-only: the Meals tab search box
 let editingFoodId = null; // the food modal edits this food in place instead of adding one
 let editingSuppId = null;
 // view-only: the Ready tab's pill showing (a card's key, or 'all'), remembered in this browser

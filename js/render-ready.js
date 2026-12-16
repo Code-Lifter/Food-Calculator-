@@ -99,6 +99,7 @@ function prepMealsHtml(preps, boxes) {
                 const cooked = cookedNote(p.food, p.grams);
                 return `<li><b>${fmtWeight(p.grams)}</b> ${esc(p.food.name)}${cooked ? ` <span class="text-slate-400">(${cooked})</span>` : ''}</li>`;
               }).join('')}</ul>` : ''}
+              ${methodHtml(g.meal)}
               <div class="space-y-1.5 pt-1">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">📦 In each box</p>
                 ${g.boxes.length > 1 ? '<p class="text-[11px] text-slate-400">Weigh the whole batch once it\'s cooked and type it in the calculator below. Leave out anything added on the day.</p>' : ''}
@@ -106,7 +107,12 @@ function prepMealsHtml(preps, boxes) {
                   <div class="text-xs bg-slate-950/50 border border-slate-700/50 rounded-md px-2.5 py-1.5">
                     <div class="font-semibold text-slate-200">${c.boxes.length > 1 ? `${c.boxes.length} boxes: ` : ''}${c.boxes.map(b => esc(boxWhere(b, g.boxes))).join(' · ')}
                       <span class="font-normal text-brand">— ${c.boxes.length > 1 ? 'each ' : ''}${esc(boxShareText(c.boxes[0]))}</span></div>
-                    <div class="text-slate-400 leading-relaxed">${c.items.map(p => `<b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}`).join(' · ')}</div>
+                    <ul class="mt-1 text-slate-400 leading-relaxed">${c.items.map(p => `<li><b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}</li>`).join('')}</ul>
+                    ${c.extras.length ? `<div class="text-slate-400 leading-relaxed mt-1 pt-1 border-t border-slate-700/50"><span class="text-amber-300">➕ On the side, added on the day:</span>
+                      <ul>${c.extras.map(p => {
+                      const cooked = cookedNote(p.food, p.grams);
+                      return `<li><b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}${cooked ? ` (${cooked})` : ''}</li>`;
+                    }).join('')}</ul></div>` : ''}
                   </div>`).join('')}
               </div>
               ${g.boxes.length > 1 ? dishHtml(g) : ''}

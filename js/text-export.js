@@ -94,9 +94,12 @@ function mealPlanText(only = null) {
       const perBox = boxContents(g).map(c => {
         const when = c.boxes.map(b => boxWhere(b, g.boxes)).join('; ');
         const head = c.boxes.length > 1 ? `${c.boxes.length} boxes (${when}) — each ${boxShareText(c.boxes[0])}` : `Box (${when}) — ${boxShareText(c.boxes[0])}`;
-        return `\n    ${head}:${c.items.map(p => `\n      - ${item(p)}`).join('')}`;
+        const sides = c.extras.length ? `\n      On the side, added on the day:${c.extras.map(p => `\n      + ${item(p)}`).join('')}` : '';
+        return `\n    ${head}:${c.items.map(p => `\n      - ${item(p)}`).join('')}${sides}`;
       }).join('');
-      return `  ${g.meal.name} — ${portionsText(portions)}, ${plural(g.boxes.length, 'box', 'boxes')}${mine ? '' : `\n    Whole batch to cook:${batch}`}${perBox}`;
+      const steps = methodSteps(g.meal);
+      const method = steps.length && !mine ? `\n    Method:${steps.map((s, n) => `\n      ${n + 1}. ${s}`).join('')}` : '';
+      return `  ${g.meal.name} — ${portionsText(portions)}, ${plural(g.boxes.length, 'box', 'boxes')}${mine ? '' : `\n    Whole batch to cook:${batch}`}${method}${perBox}`;
     });
     return lines.length ? `${prepTitle(i, preps)}${mine ? '\n(amounts in each box are raw weights)' : ''}\n${lines.join('\n\n')}` : '';
   }).filter(Boolean);

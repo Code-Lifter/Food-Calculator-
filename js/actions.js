@@ -130,7 +130,7 @@ const actions = {
     const types = draftTypes();
     if (!types.length) { toast('Tick at least one: breakfast, lunch, dinner or snack'); return; }
     const fridgeDays = Math.min(7, Math.max(1, Math.round(parseFloat($('mb-fridge').value)) || 3));
-    const meal = { id: draft.id || uid(), name, type: types[0], types, servings: draftServings(), fridgeDays, freezes: $('mb-freezes').checked, prepAhead: $('mb-prep-ahead').checked, items: draft.items };
+    const meal = { id: draft.id || uid(), name, type: types[0], types, servings: draftServings(), fridgeDays, freezes: $('mb-freezes').checked, prepAhead: $('mb-prep-ahead').checked, method: $('mb-method').value.trim(), items: draft.items };
     const idx = state.meals.findIndex(m => m.id === meal.id);
     if (idx >= 0) state.meals[idx] = meal; else state.meals.push(meal);
     actions['reset-draft']();
@@ -200,6 +200,7 @@ const actions = {
     $('mb-fridge').value = 3;
     $('mb-freezes').checked = false;
     $('mb-prep-ahead').checked = false;
+    $('mb-method').value = '';
     setDraftTypes(['breakfast']);
     renderMeals();
   },
@@ -213,6 +214,7 @@ const actions = {
     $('mb-fridge').value = fridgeDaysOf(m);
     $('mb-freezes').checked = freezesOf(m);
     $('mb-prep-ahead').checked = m.prepAhead === true;
+    $('mb-method').value = m.method || '';
     renderMeals();
     openMealModal();
   },

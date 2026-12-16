@@ -113,10 +113,11 @@ function storagePlan() {
 
 // Cooked weights can't be predicted well, so a box is given as its share of the cooked batch (`b.share`, 0–1):
 // weigh the whole batch once it's cooked and split it by these. A batch's share is its portions; a 🍱 make-ahead
-// box (each made with its own ↕ amounts) goes by its raw weight.
+// box (each made with its own ↕ amounts) goes by its estimated cooked weight, since that's what goes on the scale
+// (by raw weight, a box with more rice would come out short: rice gains weight, meat loses it).
 function setBatchShares(boxes) {
   boxGroups(boxes).forEach(g => {
-    const amount = b => (g.meal.prepAhead ? portionItems(g.meal, b.size, b.flex).reduce((s, p) => s + p.raw, 0) : b.size);
+    const amount = b => (g.meal.prepAhead ? portionItems(g.meal, b.size, b.flex).reduce((s, p) => s + (p.cooked ?? p.raw), 0) : b.size);
     const total = g.boxes.reduce((s, b) => s + amount(b), 0);
     g.boxes.forEach(b => { b.share = total > 0 ? amount(b) / total : 0; });
   });
@@ -153,19 +154,35 @@ function batchIngredients({ meal, boxes }) {
   });
   return [...byFood.values()].sort((a, b) => b.grams - a.grams);
 }
-// What goes in each box of a batch: [{ boxes, weight, items: [{ food, grams }] }]. A box holds its share of the
-// 🔗 ratio ingredients (its portion size); a 🍱 make-ahead box holds its whole portion. Boxes with the same contents share an entry.
+// What goes in each box of a batch: [{ boxes, items, extras }], each a list of { food, grams }. A box holds its share of the
+// 🔗 ratio ingredients (its portion size); a 🍱 make-ahead box holds its whole portion. `extras` are the 📌 fixed and
+// ↕ range sides added on the day (with that box's own amounts), so the list shows the whole plate.
+// Boxes with the same contents and sides share an entry.
 function boxContents({ meal, boxes }) {
   const out = new Map();
+  const tidy = list => list.filter(p => p.food && p.grams > 0).map(p => ({ food: p.food, grams: p.grams })).sort((x, y) => y.grams - x.grams);
+  const keyOf = list => list.map(p => `${p.food.name}:${smallWeight(p.grams)}`).join('|');
   boxes.forEach(b => {
-    const items = (meal.prepAhead ? slotItems(meal, b.size, b.flex) : slotItems(meal, b.size).filter(p => p.mode === 'ratio'))
-      .filter(p => p.food && p.grams > 0).map(p => ({ food: p.food, grams: p.grams })).sort((x, y) => y.grams - x.grams);
-    const key = items.map(p => `${p.food.name}:${smallWeight(p.grams)}`).join('|');
-    if (!out.has(key)) out.set(key, { boxes: [], items });
+    const items = tidy(meal.prepAhead ? slotItems(meal, b.size, b.flex) : slotItems(meal, b.size).filter(p => p.mode === 'ratio'));
+    const extras = meal.prepAhead ? [] : tidy(slotItems(meal, b.size, b.flex).filter(p => p.mode !== 'ratio'));
+    const key = `${keyOf(items)}+${keyOf(extras)}`;
+    if (!out.has(key)) out.set(key, { boxes: [], items, extras });
     out.get(key).boxes.push(b);
   });
   return [...out.values()];
 }
+// A batch's 👩‍🍳 method, as numbered steps (folded away, so the card stays short until you're cooking).
+// A meal without one gets a hint to add it in the meal editor.
+function methodHtml(meal) {
+  const steps = methodSteps(meal);
+  if (!steps.length) return `<p class="no-print text-[11px] text-slate-500">👩‍🍳 No method yet: add one with ✏️ Edit on the Meals tab.</p>`;
+  return `
+    <details class="micro-fold" open>
+      <summary class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 cursor-pointer">👩‍🍳 Method · ${plural(steps.length, 'step')}</summary>
+      <ol class="mt-1 text-sm text-slate-200 list-decimal pl-5 space-y-1">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    </details>`;
+}
+
 // "Wed (Eddie), fridge": a box's day (plus its meal when that person has two boxes of it that day), whose, and where
 const boxWhere = (b, all) => `${shortDay(b.d)}${all.filter(x => x.d === b.d && x.who === b.who).length > 1 ? ` ${b.label.toLowerCase()}` : ''}${whoTag(b)}, ${STORAGE_PLACES[b.place]}`;
 // Grams with a decimal under 10g, so a box's share of the spices doesn't read "0g"

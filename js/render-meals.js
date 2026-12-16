@@ -134,12 +134,22 @@ function renderMeals() {
     </div>` : '<p class="text-sm text-slate-400 text-center bg-slate-900/40 border border-dashed border-slate-700 rounded-lg px-3 py-5">No ingredients yet. Search for a food above, pick it, type the grams and press Add.</p>';
 
   if (!state.meals.length) {
+    $('meal-count').textContent = '';
     $('meal-list').innerHTML = emptyNote('No meals yet — create one with the button above.');
+    return;
+  }
+  // Search: every word typed must appear in the meal's name or one of its ingredients ("beef potato" finds the taco bowl)
+  const words = mealQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const haystack = m => [m.name, ...m.items.map(i => itemFood(i)?.name || '')].join(' ').toLowerCase();
+  const shown = words.length ? state.meals.filter(m => { const h = haystack(m); return words.every(w => h.includes(w)); }) : state.meals;
+  $('meal-count').textContent = words.length ? `${plural(shown.length, 'meal')} matching “${mealQuery.trim()}” of ${state.meals.length}` : '';
+  if (!shown.length) {
+    $('meal-list').innerHTML = emptyNote(`No meals match “${esc(mealQuery.trim())}”. Try a food, like chicken or rice.`);
     return;
   }
   const counts = mealCounts();
   $('meal-list').innerHTML = Object.entries(MEAL_TYPES).map(([type, label]) => {
-    const meals = state.meals.filter(m => m.type === type);
+    const meals = shown.filter(m => m.type === type);
     if (!meals.length) return '';
     return `
       <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md space-y-3">

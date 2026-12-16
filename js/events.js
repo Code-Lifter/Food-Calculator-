@@ -173,6 +173,8 @@ document.addEventListener('keydown', e => {
 ['ff-cals', 'ff-protein', 'ff-carbs', 'ff-fat', 'ff-fibre'].forEach(id => $(id).addEventListener('input', renderFormPreview));
 // Pantry search: view-only, filters the list as you type
 $('pantry-search').addEventListener('input', e => { pantryQuery = e.target.value; renderShopping(); });
+// Meals search: view-only too; matches a meal's name or any of its ingredients
+$('meal-search').addEventListener('input', e => { mealQuery = e.target.value; renderMeals(); });
 $('ff-micros').addEventListener('input', renderMicroCount);
 
 $('food-form').addEventListener('submit', e => {
