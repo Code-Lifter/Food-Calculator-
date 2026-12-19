@@ -14,6 +14,8 @@ const JSON_BOXES = {
   },
   // { } Add JSON on the Pantry / Meals tabs: merges just that section (section-json.js)
   section: { load: data => importSection(data) },
+  // The answer to the 🤖 AI prompt (ai-prompt.js)
+  ai: { load: data => importAiAnswer(data) },
   // Loads a session, then the modal closes so the toast and page are visible
   modal: {
     load: data => {
@@ -58,37 +60,49 @@ function openMealModal() {
 }
 
 // The modal shows one job at a time: 'load', 'save' or 'examples' (the header's three buttons)
-const JSON_VIEWS = { load: ['📂 Load a session', 'json-load'], save: ['💾 Save your data', 'json-save'], examples: ['📋 Example', 'json-examples'] };
+const JSON_VIEWS = { load: ['📂 Load a session', 'json-load'], save: ['💾 Save your data', 'json-save'], examples: ['📋 Example & 🤖 AI', 'json-examples'] };
 function openJsonModal(focus) {
   const view = JSON_VIEWS[focus] ? focus : 'load';
   $('json-modal-title').textContent = JSON_VIEWS[view][0];
   Object.entries(JSON_VIEWS).forEach(([k, [, id]]) => $(id).classList.toggle('hidden', k !== view));
   $('json-out').value = JSON.stringify(state, null, 2);
   $('btn-copy-json').textContent = 'Copy JSON';
-  $('json-modal').querySelector('[data-json-error]').classList.add('hidden');
-  $('example-count').textContent = `${EXAMPLE_SESSION.foods.length} foods, ${EXAMPLE_SESSION.meals.length} meals and a full week.`;
+  $('json-modal').querySelectorAll('[data-json-error]').forEach(p => p.classList.add('hidden'));
+  $('ai-prompt-out').value = aiPrompt($('ai-ask').value);
+  $('example-count').textContent = `${EXAMPLE_SESSION.foods.length} foods, ${EXAMPLE_SESSION.meals.length} meals with cooking methods, ${EXAMPLE_SESSION.supplements.length} supplements and a full week.`;
   $('json-modal').showModal();
 }
 
 function jsonBoxHtml(name, prompt) {
+  // An AI's answer is nearly always pasted, so there the paste box comes first
+  const ai = name === 'ai';
   return `
-    <div class="space-y-2">
+    <div class="flex ${ai ? 'flex-col-reverse' : 'flex-col'} gap-2">
       <label data-drop="${name}" class="flex flex-col items-center gap-1 border-2 border-dashed border-slate-600 hover:border-brand rounded-lg p-4 text-center cursor-pointer transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <span class="text-sm font-semibold text-slate-200">${prompt}</span>
         <span class="text-xs text-slate-400">Drag a .json file here, or click to choose one</span>
         <input type="file" accept=".json,application/json" data-file="${name}" class="hidden">
       </label>
-      <textarea data-paste="${name}" rows="3" spellcheck="false" placeholder="…or paste JSON here — it loads straight away"
+      <textarea data-paste="${name}" rows="3" spellcheck="false" aria-label="Paste JSON" placeholder="${ai ? 'Paste the whole answer — it loads straight away' : '…or paste JSON here — it loads straight away'}"
         class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-emerald-400 text-xs font-mono focus:outline-none focus:border-brand resize-y"></textarea>
-      <p data-json-error role="alert" class="hidden text-xs text-rose-300"></p>
-    </div>`;
+    </div>
+    <p data-json-error role="alert" class="hidden mt-2 text-xs text-rose-300"></p>`;
+}
+
+// JSON copied from a chat often comes with words or ``` around it: if it doesn't parse, try just the { … } or [ … ] part
+function parseJson(text) {
+  try { return JSON.parse(text); } catch (err) {
+    const from = text.search(/[{[]/), to = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'));
+    if (from < 0 || to <= from) throw err;
+    return JSON.parse(text.slice(from, to + 1));
+  }
 }
 
 function loadJsonText(name, text) {
   const error = document.querySelector(`[data-json-box="${name}"] [data-json-error]`);
   try {
-    JSON_BOXES[name].load(JSON.parse(text));
+    JSON_BOXES[name].load(parseJson(text));
     error.classList.add('hidden');
     return true;
   } catch (err) {
@@ -138,6 +152,8 @@ document.querySelectorAll('[data-json-box]').forEach(el => {
 });
 
 // --- The built-in example (example-data.js) ---
+$('ai-ask').addEventListener('input', e => { $('ai-prompt-out').value = aiPrompt(e.target.value); });
+
 const exampleJson = () => JSON.stringify(EXAMPLE_SESSION, null, 2);
 
 // Replaces everything with the example, then sizes its week to the example person's targets

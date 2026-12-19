@@ -85,6 +85,14 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 .chip-brand { border-color: rgba(6, 95, 70, 0.9); background: rgba(6, 78, 59, 0.35); color: #6ee7b7; }
 .chip-sky { border-color: rgba(7, 89, 133, 0.8); background: rgba(8, 47, 73, 0.5); color: #7dd3fc; }
+/* An ingredient: weight | name. Sized in em, so it follows the text around it; long names wrap inside the pill */
+.ing { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid #334155; border-radius: 0.9em; background: #1e293b; color: #cbd5e1; line-height: 1.35; vertical-align: middle; }
+.ing > b { display: flex; align-items: center; flex-shrink: 0; padding: 0.15em 0.6em; border-right: 1px solid #64748b; color: #f1f5f9; white-space: nowrap; }
+.ing > span { padding: 0.15em 0.7em 0.15em 0.6em; min-width: 0; }
+.ing-list { display: flex; flex-direction: column; gap: 0.3em; }
+/* One per line: every weight gets the same width (room for "1,250g"), so the dividing lines sit under each other */
+.ing-list:not(.ing-wrap) .ing > b { min-width: 5em; justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.ing-list.ing-wrap { flex-flow: row wrap; }
 .chip-amber { border-color: rgba(180, 83, 9, 0.8); background: rgba(69, 26, 3, 0.5); color: #fcd34d; }
 .chip-muted { color: #64748b; }
 .chip-dislike { border-color: rgba(159, 18, 57, 0.8); background: rgba(76, 5, 25, 0.5); color: #fda4af; }

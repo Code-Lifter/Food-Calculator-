@@ -6,7 +6,7 @@ A meal planner that runs entirely in your browser: set your calorie and macro ta
 
 Download or clone the repo and open `index.html` in a browser. There's nothing to install and no server or build step. Your plan is saved in your browser (`localStorage`). To move it between devices, use the JSON export/import.
 
-New here? Press **📋 Examples** on step 2 to add a ready-made library of foods and meals, or load a whole example week.
+New here? Press **📋 Examples** on step 2 to add a ready-made library of foods and meals, or load a whole example week. The same window has **🤖 Copy for AI**: say what you'd like, paste the text into ChatGPT, Claude or another AI, and paste its answer back to add the meals.
 
 ## The six steps
 

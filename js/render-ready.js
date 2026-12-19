@@ -103,9 +103,9 @@ function prepMealsHtml(preps, boxes) {
                 <b class="text-slate-100">${esc(g.meal.name)}</b>
                 <span class="chip shrink-0">${g.meal.prepAhead ? '🍱 ' : ''}${plural(+portions.toFixed(2), 'portion')}</span>
               </div>
-              ${items.length ? `<ul class="text-sm text-slate-200 list-disc pl-5">${items.map(p => {
+              ${items.length ? `<ul class="ing-list text-sm">${items.map(p => {
                 const cooked = cookedNote(p.food, p.grams);
-                return `<li><b>${fmtWeight(p.grams)}</b> ${esc(p.food.name)}${cooked ? ` <span class="text-slate-400">(${cooked})</span>` : ''}</li>`;
+                return `<li>${ingPill(fmtWeight(p.grams), p.food.name, cooked ? ` <span class="text-slate-400">(${cooked})</span>` : '')}</li>`;
               }).join('')}</ul>` : ''}
               ${methodHtml(g.meal)}
               <div class="space-y-1.5 pt-1">
@@ -115,11 +115,11 @@ function prepMealsHtml(preps, boxes) {
                   <div class="text-xs bg-slate-950/50 border border-slate-700/50 rounded-md px-2.5 py-1.5">
                     <div class="font-semibold text-slate-200 flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">${c.boxes.length > 1 ? `${c.boxes.length} boxes: ` : ''}${c.boxes.map(b => boxWhereHtml(b, g.boxes)).join('')}
                       <span class="font-normal text-brand">— ${c.boxes.length > 1 ? 'each ' : ''}${esc(boxShareText(c.boxes[0]))}</span></div>
-                    <ul class="mt-1 text-slate-400 leading-relaxed">${c.items.map(p => `<li><b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}</li>`).join('')}</ul>
+                    <ul class="ing-list mt-1.5">${c.items.map(p => `<li>${ingPill(smallWeight(p.grams), p.food.name)}</li>`).join('')}</ul>
                     ${c.extras.length ? `<div class="text-slate-400 leading-relaxed mt-1 pt-1 border-t border-slate-700/50"><span class="text-amber-300">➕ On the side, added on the day:</span>
-                      <ul>${c.extras.map(p => {
+                      <ul class="ing-list mt-1">${c.extras.map(p => {
                       const cooked = cookedNote(p.food, p.grams);
-                      return `<li><b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}${cooked ? ` (${cooked})` : ''}</li>`;
+                      return `<li>${ingPill(smallWeight(p.grams), p.food.name, cooked ? ` (${cooked})` : '')}</li>`;
                     }).join('')}</ul></div>` : ''}
                   </div>`).join('')}
               </div>

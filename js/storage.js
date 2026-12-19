@@ -28,11 +28,15 @@ const portionItemsHtml = (meal, size, flex, box = null) => {
   const inBox = boxWeight ? boxContents({ meal, boxes: [{ size, flex }] })[0].items : [];
   const parts = [
     ...(boxWeight ? [`📦 One box${box && box.share != null ? `: <b class="text-slate-300">${boxShareText(box)}</b>` : ' from the batch'}${where}
-      <ul class="pl-5">${inBox.map(p => `<li><b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}</li>`).join('')}</ul>`] : []),
-    ...extras.map(p => `${boxWeight ? '+ ' : ''}<b class="text-slate-300">${fmt(p.raw)}g</b> ${esc(p.food.name)}${p.cooked != null ? ` · ≈${fmt(p.cooked)}g cooked` : ''}`)
+      <ul class="ing-list pl-5 mt-1">${inBox.map(p => `<li>${ingPill(smallWeight(p.grams), p.food.name)}</li>`).join('')}</ul>`] : []),
+    // The + sits in the box list's indent, so these pills line up with the ones above
+    ...extras.map(p => {
+      const pill = ingPill(`${fmt(p.raw)}g`, p.food.name, p.cooked != null ? ` · ≈${fmt(p.cooked)}g cooked` : '');
+      return boxWeight ? `<span class="flex items-center"><span class="w-5 shrink-0">+</span>${pill}</span>` : pill;
+    })
   ];
   // One per line, so each thing to weigh out is easy to pick off
-  return parts.length ? `<ul class="text-xs text-slate-400 leading-relaxed">${parts.map(p => `<li>${p}</li>`).join('')}</ul>` : '';
+  return parts.length ? `<ul class="ing-list mt-1 text-xs text-slate-400">${parts.map(p => `<li>${p}</li>`).join('')}</ul>` : '';
 };
 
 // --- Storage: prep sessions, batch boxes, fridge or freezer ---

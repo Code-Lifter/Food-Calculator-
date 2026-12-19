@@ -1546,6 +1546,70 @@
               Download example .json
             </button>
           </div>
+
+          <!-- 🤖 Make your own with AI (ai-prompt.js) -->
+          <div class="space-y-3 pt-4 border-t border-emerald-800/50">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-brand">
+                🤖 Make your own with AI
+              </h3>
+              <p class="text-xs text-slate-400 mt-1">
+                Let ChatGPT, Claude or another AI write meals for you, ready to
+                drop in.
+              </p>
+            </div>
+            <div>
+              <label
+                for="ai-ask"
+                class="block text-xs font-semibold text-slate-300 mb-1"
+                >1. What would you like?
+                <span class="font-normal text-slate-400"
+                  >Leave it empty for a mix</span
+                ></label
+              >
+              <textarea
+                id="ai-ask"
+                rows="2"
+                placeholder="e.g. 5 high-protein dinners under 30 minutes, no fish"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-brand resize-y"></textarea>
+            </div>
+            <div class="space-y-2">
+              <button
+                data-action="copy-ai-prompt"
+                class="w-full bg-brand hover:bg-emerald-300 text-slate-950 font-bold text-sm py-2 px-4 rounded-lg transition-colors">
+                2. 🤖 Copy for AI
+              </button>
+              <p class="text-[11px] text-slate-400">
+                Paste it into the AI and send. Anything you've marked 👎 is
+                included so it's left out of the meals; nothing else about you
+                is.
+              </p>
+              <details class="micro-fold">
+                <summary>
+                  <span class="fold-arrow">▸</span> See what gets copied
+                </summary>
+                <textarea
+                  id="ai-prompt-out"
+                  readonly
+                  rows="10"
+                  spellcheck="false"
+                  aria-label="The text to copy into an AI"
+                  class="mt-1.5 w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-300 text-xs font-mono focus:outline-none focus:border-brand resize-y"></textarea>
+              </details>
+            </div>
+            <div class="space-y-1">
+              <p class="text-xs font-semibold text-slate-300">
+                3. Paste the AI's answer here
+              </p>
+              <div
+                data-json-box="ai"
+                data-prompt="Or drop the answer as a file"></div>
+              <p class="text-[11px] text-slate-400">
+                It's added to what you have, and you can Undo. AI can get
+                nutrition wrong, so check new foods against the label.
+              </p>
+            </div>
+          </div>
         </section>
 
         <section id="json-load" class="space-y-2">
@@ -1611,6 +1675,11 @@
           id="section-json-help"
           class="text-xs text-slate-400 [&_code]:text-emerald-300"></p>
         <div data-json-box="section" data-prompt="Add from a .json file"></div>
+        <button
+          data-action="open-ai"
+          class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 py-1.5 px-3 rounded border border-slate-600 transition-colors">
+          🤖 Have AI write it for you
+        </button>
         <details class="micro-fold">
           <summary>
             <span class="fold-arrow">▸</span> Example of the format
@@ -1705,6 +1774,7 @@
     <script src="js/text-export.js"></script>
     <script src="js/share.js"></script>
     <script src="js/example-data.js"></script>
+    <script src="js/ai-prompt.js"></script>
     <script src="js/json-boxes.js"></script>
     <script src="js/section-json.js"></script>
     <script src="js/actions.js"></script>

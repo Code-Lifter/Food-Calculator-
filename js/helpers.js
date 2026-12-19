@@ -273,7 +273,11 @@ const rangeOf = i => {
 };
 const clampRange = (i, g) => { const [lo, hi] = rangeOf(i); return Math.min(hi, Math.max(lo, g)); };
 
-function ingredientText(i) {
+// An ingredient as a pill, "300g | Frozen mixed vegetables". `weight` is ready-made text; `extra` is HTML after the
+// name (↕, cooked weight). Put them in a .ing-list: one per line, or side by side with .ing-wrap
+const ingPill = (weight, name, extra = '') => `<span class="ing"><b>${weight}</b><span>${esc(name)}${extra}</span></span>`;
+
+function ingredientPill(i) {
   const f = itemFood(i);
   if (!f) return '';
   const mode = modeOf(i);
@@ -281,7 +285,7 @@ function ingredientText(i) {
     ? `${fmt(shownGrams(f, rangeOf(i)[0]))}–${fmt(shownGrams(f, rangeOf(i)[1]))}g`
     : gramsText(f, i.grams);
   const tag = mode === 'ratio' ? '' : ` <span class="text-slate-500">${ITEM_MODES[mode].icon}${mode === 'fixed' ? ' each' : ''}</span>`;
-  return `${esc(f.name)} ${amount}${tag}${!i.foodId || foodById(i.foodId) ? '' : ' <span class="text-amber-400">(not in pantry)</span>'}`;
+  return ingPill(amount, f.name, `${tag}${!i.foodId || foodById(i.foodId) ? '' : ' <span class="text-amber-400">(not in pantry)</span>'}`);
 }
 
 function totalsOf(items) {

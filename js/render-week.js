@@ -212,8 +212,8 @@ function renderPlan() {
   }).join('');
 }
 
-// Bullet list of [{ food, grams }, mark after the name] pairs, weight first
-const amountsList = rows => rows.length ? `<ul class="mt-1.5 pl-4 list-disc text-[11px] text-slate-400 leading-relaxed">${rows.map(([p, mark]) => `<li><b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}${mark}</li>`).join('')}</ul>` : '';
+// Ingredient pills from [{ food, grams }, mark after the name] pairs, weight first
+const amountsList = rows => rows.length ? `<ul class="ing-list mt-2 text-[11px]">${rows.map(([p, mark]) => `<li>${ingPill(smallWeight(p.grams), p.food.name, mark)}</li>`).join('')}</ul>` : '';
 // The mark after an amount the planner picked: ↕ a range, ⚡ changed by Override
 const amountMark = (p, fx) => (p.mode === 'range' ? ' ↕' : fx[p.item.foodId] != null ? ' <span class="text-amber-300">⚡</span>' : '');
 // Under a meal or snack: its box is in the freezer, or won't keep that long

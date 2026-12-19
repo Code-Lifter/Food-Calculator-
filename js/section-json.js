@@ -16,16 +16,18 @@ function listFrom(data, key) {
 const nameKey = s => String(s || '').trim().toLowerCase();
 
 // Adds foods to the pantry. One with the same id or name as a food you have replaces its values (keeping
-// its id, so your meals still point at it). Returns the counts and how each JSON id maps to a pantry id.
-function mergeFoods(list) {
+// its id, so your meals still point at it), unless `keepMine`: then yours is left alone. Returns the counts and how each JSON id maps to a pantry id.
+function mergeFoods(list, { keepMine = false } = {}) {
   const idFor = {};
   let added = 0, updated = 0;
   list.forEach(raw => {
     if (!raw || typeof raw !== 'object' || !String(raw.name || '').trim()) return;
     const f = normaliseFood({ ...JSON.parse(JSON.stringify(raw)), name: String(raw.name).trim() });
     delete f.grams; // what to buy comes from the week plan
-    const mine = (raw.id != null && foodById(String(raw.id))) || state.foods.find(x => nameKey(x.name) === nameKey(f.name));
-    if (mine) {
+    const mine = (!keepMine && raw.id != null && foodById(String(raw.id))) || state.foods.find(x => nameKey(x.name) === nameKey(f.name));
+    if (mine && keepMine) {
+      idFor[String(raw.id ?? f.name)] = mine.id;
+    } else if (mine) {
       Object.assign(mine, f, { id: mine.id, grams: mine.grams });
       idFor[String(raw.id ?? f.name)] = mine.id;
       updated++;
@@ -41,12 +43,13 @@ function mergeFoods(list) {
 
 // Adds meals. Each ingredient needs a food: its `foodId` (from this JSON's foods or your pantry) or a `food`/`name`
 // matching a pantry food's name. A meal with the same id or name as one you have replaces it.
-function mergeMeals(list, idFor = {}) {
+// With `keepMine` yours stays, and the new one is added under a numbered name.
+function mergeMeals(list, idFor = {}, { keepMine = false } = {}) {
   let added = 0, updated = 0;
   const skipped = [];
   list.forEach(raw => {
     if (!raw || typeof raw !== 'object' || !String(raw.name || '').trim()) return;
-    const name = String(raw.name).trim();
+    let name = String(raw.name).trim();
     const missing = [];
     const items = (Array.isArray(raw.items) ? raw.items : []).map(it => {
       if (!it || typeof it !== 'object') return null;
@@ -63,7 +66,13 @@ function mergeMeals(list, idFor = {}) {
     if (missing.length || !items.length) { skipped.push(`${name} (${missing.length ? `no ${missing.join(', ')} in your pantry` : 'no ingredients'})`); return; }
     const types = (Array.isArray(raw.types) ? raw.types : [raw.type]).filter(t => MEAL_TYPES[t]);
     if (!types.length) types.push('dinner');
-    const mine = (raw.id != null && mealById(String(raw.id))) || state.meals.find(m => nameKey(m.name) === nameKey(name));
+    const taken = x => state.meals.find(m => nameKey(m.name) === nameKey(x));
+    if (keepMine && taken(name)) {
+      let n = 2;
+      while (taken(`${name} (${n})`)) n++;
+      name = `${name} (${n})`;
+    }
+    const mine = keepMine ? null : (raw.id != null && mealById(String(raw.id))) || taken(name);
     const meal = {
       id: mine ? mine.id : raw.id != null && !mealById(String(raw.id)) ? String(raw.id) : uid(),
       name, type: types[0], types, servings: Number(raw.servings) > 0 ? Number(raw.servings) : 1,
@@ -99,8 +108,7 @@ const suppWho = () => (twoPeople() ? ` for ${personName(state.person)}` : '');
 
 // The json box's load: foods only, meals (plus any foods and supplements sent with them, so their ingredients
 // resolve), or supplements only
-function importSection(data) {
-  const key = sectionKind;
+function importSection(data, key = sectionKind, { keepMine = false } = {}) {
   const list = listFrom(data, key);
   if (!list) throw new Error(key === 'foods'
     ? 'Expected a list of foods: [ { "name": …, "cals": …, "protein": … }, … ] or { "foods": [ … ] }.'
@@ -120,13 +128,13 @@ function importSection(data) {
     if (r.added) parts.push(`added ${plural(r.added, 'supplement')}${suppWho()}`);
     if (r.updated) parts.push(`updated ${plural(r.updated, 'supplement')}`);
   } else {
-    const foods = Array.isArray(data.foods) ? mergeFoods(data.foods) : { added: 0, updated: 0, idFor: {} };
-    const r = mergeMeals(list, foods.idFor);
+    const foods = Array.isArray(data.foods) ? mergeFoods(data.foods, { keepMine }) : { added: 0, updated: 0, idFor: {} };
+    const r = mergeMeals(list, foods.idFor, { keepMine });
     changed = r.added + r.updated + foods.added + foods.updated;
     skipped = r.skipped;
     if (r.added) parts.push(`added ${plural(r.added, 'meal')}`);
     if (r.updated) parts.push(`updated ${plural(r.updated, 'meal')}`);
-    if (foods.added) parts.push(`${plural(foods.added, 'new food')} for them`);
+    if (foods.added) parts.push(r.added + r.updated ? `${plural(foods.added, 'new food')} for them` : `added ${plural(foods.added, 'food')}`);
     // A file of meals can carry supplements too (e.g. new-meals.json)
     if (Array.isArray(data.supplements)) {
       const x = mergeSupplements(data.supplements);

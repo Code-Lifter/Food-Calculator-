@@ -59,6 +59,7 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 | `text-export.js` | `copyText`, `shopLists`, `shoppingText`, `mealPlanText(only)` (everyone's, or one person's own copy) |
 | `share.js` | share links in the URL hash |
 | `section-json.js` | { } Add JSON beside + Add a food / + Create a meal / + Add supplement: `openSectionJson(kind)` (text in `SECTION_JSON`), `importSection` merges only foods (`mergeFoods`, same id or name updates), meals (`mergeMeals`; ingredients resolve by `foodId` or food name, a `foods` list alongside is merged first, a `supplements` list too) or supplements (`mergeSupplements`, to the viewed person) |
+| `ai-prompt.js` | 🤖 Make your own with AI (in the Example dialog, also reached from { } Add JSON): `aiPrompt(ask)` builds the text to copy from the live constants and 👎 (no pantry, meals, targets or body stats, so the AI lists every food it uses); `importAiAnswer` merges the reply through `importSection` with `keepMine` (foods you already have keep your values; a meal name you already have becomes "Name (2)"). If a food or meal field changes, update the prompt and `AI_SAMPLE` |
 | `json-boxes.js` | JSON import/export boxes, modal openers |
 | `actions.js` | `actions` (buttons) and `changeActions` (inputs) by `data-action` name |
 | `events.js` | event wiring (clicks, inputs, keys, forms) |
@@ -92,13 +93,14 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 - Old saves: live if their saved targets were empty or matched the stats; otherwise hand-typed and kept (`normalisePerson`).
 
 ## Built-in example (example-data.js)
-- `EXAMPLE_SESSION` is a full session (123 foods, 26 meals, a week, 4 supplements) for a made-up person (80 kg, 180 cm, 30). It was generated from the test library with the stats replaced, meal snapshots stripped and `grams` zeroed. **Never put real stats in it**: it ships in the public repo, unlike `test.json`.
+- `EXAMPLE_SESSION` is a full session (153 foods, 47 meals with methods, a fitted week with a 🔒, 4 supplements, a budget and some food at home) for a made-up person (80 kg, 180 cm, 30). It was generated from the test library with the stats replaced, meal snapshots stripped and `grams` zeroed. **Never put real stats in it**: it ships in the public repo, unlike `test.json`.
 - It's opened from 📋 Examples on step 2 or 📋 Example in the header (`open-json` with `data-focus="examples"`). The header's 📂 Load and 💾 Save open the same JSON modal with `data-focus="load"`/`"save"`; `openJsonModal()` shows only that section. `loadExample()` replaces everything (two-click confirm), then sizes the week to the live targets. `addExampleFoods()` merges by name: your foods and meals win, and example meals are re-pointed at your foods. Copy and download give the example as JSON.
 
 ## Shared UI pieces (css/styles.css)
 - **Delete needs two clicks.** Put `data-confirm="Click again to delete"` on any `data-action` button: the click handler in `events.js` (`confirmClick`) arms it on the first click (red, shows that text, 4 s) and only runs the action on the second. Used by delete meal / supplement / unused food, remove snack (its ✕ and the picker's button), Clear week and Clear at-home. A food that meals use shows its "used by" warning instead; Erase everything has its own older version.
 - Edit and Delete are always `.btn-edit` (✏️) and `.btn-del` (🗑), bottom-right in a `.card-foot`.
 - The Week tab puts each section of its top card, and each meal / snacks / tools row in a day, in a `.week-box`.
+- An ingredient with its weight is always `ingPill(weight, name, extra)` (`.ing`, "300g | Name") inside a `.ing-list` (add `.ing-wrap` for side by side). Copied text stays plain.
 - Food and meal cards share `.macro-tiles` (kcal / protein / carbs / fat), `.chip` (+ `chip-brand`, `chip-sky`, `chip-muted`) for facts, and `details.micro-fold` for anything folded away (a food's vitamins and minerals, the Week tab's how-it-works text).
 
 ## Ready tab folding and labels

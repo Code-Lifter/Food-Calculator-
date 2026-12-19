@@ -444,6 +444,9 @@ const actions = {
   'example-load': loadExample,
   'example-add-foods': () => { addExampleFoods(); $('json-modal').close(); },
   'example-copy': () => copyText(exampleJson(), 'Example JSON copied'),
+  'copy-ai-prompt': copyAiPrompt,
+  // From { } Add JSON to the 🤖 section
+  'open-ai': () => { $('section-json-modal').close(); openJsonModal('examples'); $('ai-ask').focus(); },
   'example-download': () => saveJsonFile(exampleJson(), 'meal-planner-example.json'),
   'close-json': () => $('json-modal').close(),
   'open-section-json': el => openSectionJson(el.dataset.kind),

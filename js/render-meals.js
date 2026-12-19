@@ -181,7 +181,7 @@ function renderMeals() {
               </div>
               <div>
                 <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-0.5">Ingredients${s > 1 ? ' · whole batch' : ''}</div>
-                <div class="text-xs text-slate-300 leading-relaxed">${m.items.map(ingredientText).filter(Boolean).join(' · ')}</div>
+                <div class="ing-list ing-wrap text-xs">${m.items.map(ingredientPill).join('')}</div>
               </div>
               ${richestLine(m)}
               ${Object.keys(missingFoods([m])).length ? `<button data-action="re-add-meal" data-id="${m.id}" class="self-start text-[11px] text-amber-400 underline">Put missing foods back in the pantry</button>` : ''}
