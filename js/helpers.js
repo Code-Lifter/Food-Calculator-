@@ -46,7 +46,7 @@ function normalisePerson(p, fallbackMeals) {
     // Sessions saved before supplements have none
     supplements: (Array.isArray(p.supplements) ? p.supplements : []).filter(x => x && typeof x === 'object').map(normaliseSupplement),
     plan: plan.map(d => {
-      const day = { ...emptyDay(), ...d, snacks: Array.isArray(d.snacks) ? d.snacks : [], sizes: { ...d.sizes }, flex: { ...d.flex } };
+      const day = { ...emptyDay(), ...d, snacks: Array.isArray(d.snacks) ? d.snacks : [], sizes: { ...d.sizes }, flex: { ...d.flex }, locks: { ...d.locks } };
       if (day.override !== true) delete day.override;
       return day;
     })
@@ -78,6 +78,7 @@ function applyState(data) {
   state.budget = Math.max(0, Math.round((Number(data.budget) || 0) * 100) / 100);
   state.split = dayFlags(data.split);
   state.locks = dayFlags(data.locks); // saves from before 🔒 have none
+  state.snackShare = dayFlags(data.snackShare); // older saves: snacks are each person's own
   state.viewDay = Number.isInteger(data.viewDay) && data.viewDay >= 0 && data.viewDay < DAYS.length ? data.viewDay : Math.max(0, todayIndex());
   // Food lists written by hand or by other tools are read too: duplicate ids keep the first one
   const seen = new Set();
@@ -318,11 +319,13 @@ const portionTotals = meal => slotTotals(meal); // one standard portion
 const mealTotals = meal => scaled(portionTotals(meal), servingsOf(meal)); // whole batch, extras included
 const sizeOf = (day, slot) => day.sizes && day.sizes[slot] > 0 ? day.sizes[slot] : 1;
 const flexOf = (day, slot) => (day.flex && day.flex[slot]) || {};
-// Every filled slot of a day: main slots can be resized and have range picks, snacks are one standard portion
+// The meal under a key of `sizes` / `flex`: a main slot, or a snack by its place ("snack0")
+const mealAt = (day, key) => mealById(/^snack\d/.test(key) ? day.snacks[Number(key.slice(5))] : day[key]);
+// Every filled slot of a day, with its portion size and planner-picked amounts
 // `key` names the slot within the day (snacks by position), so storage can find each box
 const dayPortions = (day, n = state.mealsPerDay) => [
   ...mainSlots(n).map(([slot, label]) => ({ slot, key: slot, label, meal: mealById(day[slot]), size: sizeOf(day, slot), flex: flexOf(day, slot) })),
-  ...day.snacks.map((id, i) => ({ slot: 'snack', key: `snack${i}`, label: 'Snack', meal: mealById(id), size: 1, flex: {} }))
+  ...day.snacks.map((id, i) => ({ slot: 'snack', key: snackKey(i), label: 'Snack', meal: mealById(id), size: sizeOf(day, snackKey(i)), flex: flexOf(day, snackKey(i)) }))
 ].filter(p => p.meal);
 // Supplements taken on day d (Mon = 0) add their kcal and macros. d is the day's index; without it only food counts.
 const suppsOn = d => d == null ? [] : state.supplements.filter(x => x.days.includes(d));

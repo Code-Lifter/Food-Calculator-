@@ -1,6 +1,6 @@
 # Weekly Meal Planner
 
-A meal planner that runs entirely in your browser: set your calorie and macro targets, build a pantry of single foods, turn them into meals, plan the week, and get a shopping list, a prep/cooking plan and freezer reminders.
+A meal planner that runs entirely in your browser: set your calorie and macro targets, build a pantry of single foods, turn them into meals, plan the week, and get a shopping list, a prep plan and freezer reminders.
 
 ## Use it
 
@@ -15,11 +15,11 @@ New here? Press **📋 Examples** on step 2 to add a ready-made library of foods
 3. **🍽️ Meals:** recipes built from pantry foods (🔗 ratio / 📌 fixed / ↕ range ingredients), batch cooking and 🍱 make-ahead.
 4. **📅 Week:** a 7-day plan, auto-fill and portion fitting to hit your targets, 🎲 re-roll, and macro balance sliders (lean protein, carbs or fat up to 20% either way).
 5. **🏠 At home:** what you've already got in the house comes off the shopping list.
-6. **✅ Ready:** the shopping list, cooking plan, fridge/freezer boxes, 🌙 freezer → fridge reminders, micronutrients (daily average / week total) and a sugar guide.
+6. **✅ Ready:** the shopping list, fridge/freezer boxes with cooking methods and the cost, 🌙 freezer → fridge reminders, micronutrients (daily average / week total) and a sugar guide.
 
 ## Two people
 
-On step 1, switch **Who's eating?** to 2 people for a couple or housemates. Each person has their own stats, targets, supplements, snacks and portion sizes; the main meals are the same for both unless you mark a meal 👤 Own to pick different ones (each person can also have a different number of meals a day), and the shopping list, at-home check, boxes and cooking plan cover the whole household.
+On step 1, switch **Who's eating?** to 2 people for a couple or housemates. Each person has their own stats, targets, supplements, snacks and portion sizes; the main meals are the same for both unless you mark a meal 👤 Own to pick different ones (each person can also have a different number of meals a day), and the shopping list, at-home check, and boxes cover the whole household.
 
 ## Code
 

@@ -229,7 +229,7 @@ const actions = {
         delete day.sizes[slot];
         delete day.flex[slot];
       });
-      day.snacks = day.snacks.filter(s => s !== id);
+      dropSnacks(day, s => s === id);
     });
     if (draft.id === id) draft.id = null;
     commit();
@@ -271,9 +271,12 @@ const actions = {
     commit();
   },
   'remove-snack': el => {
-    state.plan[el.dataset.day].snacks.splice(Number(el.dataset.idx), 1);
+    removeSnack(state.plan[el.dataset.day], Number(el.dataset.idx));
     commit();
   },
+  // Snacks' 🔒 and 👥 Same / 👤 Own (snacks.js)
+  'toggle-snack-lock': el => toggleSnackLock(Number(el.dataset.day), Number(el.dataset.idx)),
+  'toggle-snack-share': el => toggleSnackShare(Number(el.dataset.day)),
   'autofill': () => autoFill(),
   // 🎲 next to Auto-fill: the whole week laid out differently (see autoFill)
   'shuffle-week': () => autoFill({ shuffle: true }),
@@ -383,13 +386,13 @@ const actions = {
   },
   'same-as-yesterday': el => {
     const d = Number(el.dataset.day);
-    state.plan[d] = cloneDay(state.plan[d - 1]);
+    state.plan[d] = { ...cloneDay(state.plan[d - 1]), locks: {} }; // a 🔒 belongs to its own day
     commit();
     toast(`${DAYS[d]} now matches ${DAYS[d - 1]}`);
   },
   'copy-to-weekdays': el => {
     const d = Number(el.dataset.day);
-    DAYS.forEach((_, i) => { if (i !== d && weekdayOf(i) < 5) state.plan[i] = cloneDay(state.plan[d]); });
+    DAYS.forEach((_, i) => { if (i !== d && weekdayOf(i) < 5) state.plan[i] = { ...cloneDay(state.plan[d]), locks: {} }; });
     commit();
     toast(`Copied ${DAYS[d]} to every weekday`);
   },
@@ -531,7 +534,7 @@ const changeActions = {
     else day.sizes[el.dataset.slot] = size;
     // ⚡ Override amounts were for the old size: back to the recipe at the new size (↕ picks stay)
     if (day.override && day.flex[el.dataset.slot]) {
-      const m = mealById(day[el.dataset.slot]);
+      const m = mealAt(day, el.dataset.slot);
       if (m) m.items.forEach(i => { if (modeOf(i) !== 'range') delete day.flex[el.dataset.slot][i.foodId]; });
     }
     commit();
@@ -541,7 +544,7 @@ const changeActions = {
     const a = Number(el.dataset.day), b = Number(el.value);
     [state.plan[a], state.plan[b]] = [state.plan[b], state.plan[a]];
     // "Own meal" and 🔒 marks travel with their day
-    MAIN_SLOTS.forEach(([slot]) => [state.split, state.locks].forEach(flags => {
+    [...MAIN_SLOTS.map(([slot]) => slot), 'snacks'].forEach(slot => [state.split, state.locks, state.snackShare].forEach(flags => {
       const ka = `${a}|${slot}`, kb = `${b}|${slot}`, wasA = flags[ka], wasB = flags[kb];
       if (wasB) flags[ka] = true; else delete flags[ka];
       if (wasA) flags[kb] = true; else delete flags[kb];

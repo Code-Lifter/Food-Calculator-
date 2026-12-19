@@ -1,46 +1,4 @@
-// storage.js — Prep and storage: cooking sessions, boxes (fridge/freezer), freezer → fridge reminders.
-
-// Spend = whole packs bought; eaten = what the plan uses, priced per gram
-// How a meal's ingredient is prepared
-function prepOf(meal, food) {
-  const prep = meta(food).prep;
-  return PREP_METHODS[prep] ? prep : '';
-}
-
-// Cooking sessions: the prep session(s) for meals that make several portions, then each day's cook-fresh meals.
-// Lines are per food and method, summed across meals: "Boil 660g rice", not "rice for chilli, rice for bowls".
-// With two prep days, each batch is split by the boxes each session fills, and prep 2 sits after that day's fresh cooking.
-function cookingSessions() {
-  const { preps, boxes } = storagePlan();
-  const add = (session, meal, food, grams) => {
-    if (!food || !(grams > 0)) return;
-    const prep = prepOf(meal, food);
-    const key = `${prep}|${food.name.toLowerCase()}`;
-    session.lines[key] = session.lines[key] || { group: prep ? PREP_METHODS[prep][0] : 'none', verb: prep ? PREP_METHODS[prep][1] : '', food, grams: 0 };
-    session.lines[key].grams += grams;
-  };
-
-  // Batches cook only their 🔗 ratio ingredients; 📌 fixed and ↕ range extras are added on the day
-  const prepSessions = preps.map((_, i) => ({ title: `🗓️ ${prepTitle(i, preps)} — batch cooking`, lines: {}, splits: [] }));
-  boxGroups(boxes).forEach(({ session, meal, boxes: group }) => {
-    const portions = group.reduce((n, b) => n + b.size, 0);
-    // 🍱 make-ahead meals cook every ingredient, box by box (each box keeps its own day's ↕ amounts)
-    batchIngredients({ meal, boxes: group }).forEach(p => add(prepSessions[session], meal, p.food, p.grams));
-    prepSessions[session].splits.push({ meal, boxes: group });
-  });
-
-  const hasLines = session => Object.keys(session.lines).length > 0;
-  const sessions = hasLines(prepSessions[0]) ? [prepSessions[0]] : [];
-  DAYS.forEach((_, d) => {
-    const session = { title: `${DAYS[d]}${d === todayIndex() ? ' · today' : ''}`, lines: {}, splits: [] };
-    allPlans().forEach(({ plan, n }) => dayPortions(plan[d], n).forEach(({ meal, size, flex }) => slotItems(meal, size, flex)
-      .filter(p => !meal.prepAhead && (servingsOf(meal) === 1 || p.mode !== 'ratio'))
-      .forEach(p => { if (prepOf(meal, p.food)) add(session, meal, p.food, p.grams); })));
-    if (hasLines(session)) sessions.push(session);
-    if (preps.length > 1 && d === preps[1] && hasLines(prepSessions[1])) sessions.push(prepSessions[1]);
-  });
-  return sessions;
-}
+// storage.js — Prep and storage: boxes (fridge/freezer), freezer → fridge reminders.
 
 // What goes on the plate for one slot: each ingredient's raw grams, plus cooked weight where it changes
 function portionItems(meal, size = 1, flex = {}) {
@@ -66,11 +24,15 @@ const portionItemsHtml = (meal, size, flex, box = null) => {
   const where = !box || box.place === 'fridge' ? ''
     : box.place === 'freezer' ? ' · 🧊 from the freezer (thawed overnight)'
     : ` · <span class="text-amber-400">⚠ ${box.after} days after prep</span>`;
+  // What's already in the box, same raw amounts as on the Boxes & storage card
+  const inBox = boxWeight ? boxContents({ meal, boxes: [{ size, flex }] })[0].items : [];
   const parts = [
-    ...(boxWeight ? [`📦 One box${box && box.share != null ? `: <b class="text-slate-300">${boxShareText(box)}</b>` : ' from the batch'}${where}`] : []),
-    ...extras.map(p => `${boxWeight ? '+ ' : ''}${esc(p.food.name)} <b class="text-slate-300">${fmt(p.raw)}g</b>${p.cooked != null ? ` raw (≈${fmt(p.cooked)}g cooked)` : ''}`)
+    ...(boxWeight ? [`📦 One box${box && box.share != null ? `: <b class="text-slate-300">${boxShareText(box)}</b>` : ' from the batch'}${where}
+      <ul class="pl-5">${inBox.map(p => `<li><b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}</li>`).join('')}</ul>`] : []),
+    ...extras.map(p => `${boxWeight ? '+ ' : ''}<b class="text-slate-300">${fmt(p.raw)}g</b> ${esc(p.food.name)}${p.cooked != null ? ` · ≈${fmt(p.cooked)}g cooked` : ''}`)
   ];
-  return parts.length ? `<div class="text-xs text-slate-400">${parts.join(' · ')}</div>` : '';
+  // One per line, so each thing to weigh out is easy to pick off
+  return parts.length ? `<ul class="text-xs text-slate-400 leading-relaxed">${parts.map(p => `<li>${p}</li>`).join('')}</ul>` : '';
 };
 
 // --- Storage: prep sessions, batch boxes, fridge or freezer ---
@@ -92,7 +54,8 @@ const shortDay = d => d < 0 ? prepDayName().slice(0, 3) : dayShort(d);
 const prepTitle = (i, preps) => preps.length > 1
   ? `Prep ${i + 1} — ${preps[i] < 0 ? `${prepDayName()}, before the week` : `${DAYS[preps[i]]} evening`}`
   : `Prep day — ${prepDayName()}, before the week`;
-const STORAGE_PLACES = { fridge: 'fridge', freezer: 'freezer', over: "⚠ past fridge life, doesn't freeze" };
+// There's no fridge emoji, and ❄️ reads as frozen, so the fridge is 🥛 and the freezer 🧊 (as everywhere else)
+const STORAGE_PLACES = { fridge: '🥛 fridge', freezer: '🧊 freezer', over: "⚠ past fridge life, doesn't freeze" };
 
 // Every batch box the week eats: which session cooks it, days from prep to plate, and where it waits:
 // 'fridge' within its fridge life, 'freezer' after that if the meal freezes, otherwise 'over' (flagged, not blocked)
@@ -175,33 +138,25 @@ function boxContents({ meal, boxes }) {
 // A meal without one gets a hint to add it in the meal editor.
 function methodHtml(meal) {
   const steps = methodSteps(meal);
-  if (!steps.length) return `<p class="no-print text-[11px] text-slate-500">👩‍🍳 No method yet: add one with ✏️ Edit on the Meals tab.</p>`;
+  if (!steps.length) return `<p class="no-print text-[11px] text-slate-500 bg-slate-950/50 border border-slate-700/50 rounded-md px-2.5 py-1.5">👩‍🍳 No method yet: add one with ✏️ Edit on the Meals tab.</p>`;
   return `
-    <details class="micro-fold" open>
+    <details class="micro-fold bg-slate-950/50 border border-slate-700/50 rounded-md px-2.5 py-1.5" open>
       <summary class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 cursor-pointer">👩‍🍳 Method · ${plural(steps.length, 'step')}</summary>
       <ol class="mt-1 text-sm text-slate-200 list-decimal pl-5 space-y-1">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
     </details>`;
 }
 
-// "Wed (Eddie), fridge": a box's day (plus its meal when that person has two boxes of it that day), whose, and where
-const boxWhere = (b, all) => `${shortDay(b.d)}${all.filter(x => x.d === b.d && x.who === b.who).length > 1 ? ` ${b.label.toLowerCase()}` : ''}${whoTag(b)}, ${STORAGE_PLACES[b.place]}`;
+// "Wed (Eddie), 🥛 fridge": a box's day (plus its meal when that person has two boxes of it that day), whose, and where
+const boxWhen = (b, all) => `${shortDay(b.d)}${all.filter(x => x.d === b.d && x.who === b.who).length > 1 ? ` ${b.label.toLowerCase()}` : ''}${whoTag(b)}`;
+const boxWhere = (b, all) => `${boxWhen(b, all)}, ${STORAGE_PLACES[b.place]}`;
+// The same for the page, with the place in a pill: blue for the freezer, amber for a box that won't keep
+const PLACE_CHIPS = { fridge: '', freezer: 'chip-sky', over: 'chip-amber' };
+const boxWhereHtml = (b, all) => `<span class="inline-flex flex-wrap items-center gap-1">${esc(boxWhen(b, all))} <span class="chip ${PLACE_CHIPS[b.place]}">${STORAGE_PLACES[b.place]}</span></span>`;
 // Grams with a decimal under 10g, so a box's share of the spices doesn't read "0g"
 const smallWeight = g => (g < 10 ? `${fmt1(g)}g` : fmtWeight(g));
 
 // "≈ 1.2kg cooked" for foods that change weight when cooked (rice, pasta, meat), else ''
 const cookedNote = (food, grams) => { const k = cookedFactorOf(food); return k !== 1 ? `≈ ${fmtWeight(grams * k)} cooked` : ''; };
-
-// "2 boxes fridge (Mon, Tue) · 2 boxes freezer (Thu, Sat) — each 25% of the batch"; shares go per day when they differ
-function boxPlacesText(boxes) {
-  const shares = [...new Set(boxes.map(b => sharePct(b.share)))];
-  const twice = d => boxes.filter(b => b.d === d && b.who === boxes[0].who).length > 1;
-  const when = b => `${shortDay(b.d)}${twice(b.d) ? ` ${b.label.toLowerCase()}` : ''}${whoTag(b)}${shares.length > 1 ? ` ${sharePct(b.share)}` : ''}`;
-  const parts = Object.entries(STORAGE_PLACES).map(([place, label]) => {
-    const list = boxes.filter(b => b.place === place);
-    return list.length ? `${plural(list.length, 'box', 'boxes')} ${label} (${list.map(when).join(', ')})` : '';
-  }).filter(Boolean);
-  return `${parts.join(' · ')}${shares.length === 1 ? ` — each ${shares[0]} of the batch` : ' — share of the batch'}`;
-}
 
 // Evening reminders by the day they fall on: a frozen box moves to the fridge the night before it's eaten
 function eveningReminders(boxes, { thaw = true } = {}) {
@@ -213,7 +168,7 @@ function eveningReminders(boxes, { thaw = true } = {}) {
   });
   Object.values(groups).forEach(({ d, meal, n }) => byDay[d - 1].push(
     `Tonight: move ${DAYS[d]}'s ${n > 1 ? `${n} ${meal.name} boxes` : `${meal.name} box`} from freezer to fridge`));
-  if (state.prep.mode === 'two' && boxes.some(b => b.session === 1)) byDay[state.prep.second].push('Tonight: prep session 2 — see the cooking plan');
+  if (state.prep.mode === 'two' && boxes.some(b => b.session === 1)) byDay[state.prep.second].push('Tonight: prep session 2 — see 📦 Boxes');
   return byDay;
 }
 const remindersHtml = list => list.length

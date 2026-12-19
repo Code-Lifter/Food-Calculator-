@@ -85,8 +85,18 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 .chip-brand { border-color: rgba(6, 95, 70, 0.9); background: rgba(6, 78, 59, 0.35); color: #6ee7b7; }
 .chip-sky { border-color: rgba(7, 89, 133, 0.8); background: rgba(8, 47, 73, 0.5); color: #7dd3fc; }
+.chip-amber { border-color: rgba(180, 83, 9, 0.8); background: rgba(69, 26, 3, 0.5); color: #fcd34d; }
 .chip-muted { color: #64748b; }
 .chip-dislike { border-color: rgba(159, 18, 57, 0.8); background: rgba(76, 5, 25, 0.5); color: #fda4af; }
+/* Week tab: a day's P / C / F. Border and tint follow the text colour, so they match its green / yellow / red */
+.macro-pill {
+  padding: 0.125rem 0.5rem; border: 1px solid #334155; border-radius: 9999px;
+  border-color: color-mix(in srgb, currentColor 40%, transparent);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.6875rem; font-weight: 600; white-space: nowrap;
+}
+/* Week tab: a box around each section of the top card, and around each meal in a day */
+.week-box { padding: 0.625rem; border: 1px solid #334155; border-radius: 0.5rem; background: rgba(15, 23, 42, 0.45); }
 .macro-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.375rem; }
 .macro-tile { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(51, 65, 85, 0.7); border-radius: 0.5rem; padding: 0.25rem 0.5rem; min-width: 0; }
 .macro-tile > span { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #94a3b8; }

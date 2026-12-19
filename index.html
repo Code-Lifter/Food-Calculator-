@@ -100,11 +100,6 @@
       <!-- Shown when the page is opened from a share link -->
       <div id="share-banner" class="no-print"></div>
 
-      <!-- Always-visible status -->
-      <div
-        id="status-bar"
-        class="no-print sticky top-2 z-40 grid grid-cols-2 sm:grid-cols-5 gap-x-2 gap-y-1.5 bg-slate-800/95 backdrop-blur p-2 sm:p-3 rounded-xl border border-slate-700 shadow-lg text-center"></div>
-
       <!-- Two people: whose targets, week and day-by-day are on screen -->
       <div
         id="person-bar"
@@ -600,13 +595,13 @@
           <div id="plan-people-note"></div>
           <div
             id="meals-per-day"
-            class="flex flex-wrap items-center gap-2 text-xs text-slate-300"></div>
+            class="week-box flex flex-wrap items-center gap-2 text-xs text-slate-300"></div>
           <div
             id="plan-left"
-            class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-          <div id="plan-rules" class="pt-3 border-t border-slate-700/60"></div>
-          <div id="macro-lean" class="pt-3 border-t border-slate-700/60"></div>
-          <details class="micro-fold pt-3 border-t border-slate-700/60">
+            class="week-box grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="plan-rules" class="week-box"></div>
+          <div id="macro-lean" class="week-box"></div>
+          <details class="micro-fold week-box">
             <summary>
               <span class="fold-arrow">▸</span> ℹ️ How Auto-fill, Shuffle and
               Fit portions work
@@ -623,8 +618,9 @@
               Don't fancy one meal? Its own 🎲 swaps it for a different one that
               still fits the day. Want to keep a meal where it is? Press its 🔓
               to lock it (🔒): Auto-fill and Shuffle work around it and only
-              re-fit its portion. The small box is the portion size; the Ready
-              tab turns it all into grams. Meal slots are a loose rule: a meal
+              re-fit its portion. Snacks work the same way, except that a
+              snack's portion stays as you set it. The small box is the
+              portion size; the Ready tab turns it all into grams. Meal slots are a loose rule: a meal
               ticked for breakfast is preferred there, but any main meal can go
               in any slot. Set a 💷 budget cap and Auto-fill leans to cheaper
               meals (food you already have counts as free); add fresh food on
@@ -1685,6 +1681,7 @@
     <script src="js/helpers.js"></script>
     <script src="js/people.js"></script>
     <script src="js/dislikes.js"></script>
+    <script src="js/snacks.js"></script>
     <script src="js/micros.js"></script>
     <script src="js/rules.js"></script>
     <script src="js/shopping.js"></script>

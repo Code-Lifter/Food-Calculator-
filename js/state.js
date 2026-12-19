@@ -29,7 +29,7 @@ const todayIndex = () => todayPos() < DAYS.length ? todayPos() : -1;
 const cloneDay = day => JSON.parse(JSON.stringify(day));
 
 // `override: true` (⚡) lets the fitter change ingredient amounts that day, not just portion sizes (fitMains)
-const emptyDay = () => ({ breakfast: '', lunch: '', dinner: '', meal4: '', meal5: '', meal6: '', snacks: [], sizes: {}, flex: {} });
+const emptyDay = () => ({ breakfast: '', lunch: '', dinner: '', meal4: '', meal5: '', meal6: '', snacks: [], sizes: {}, flex: {}, locks: {} });
 const emptyPlan = () => DAYS.map(emptyDay);
 const emptyDraft = () => ({ id: null, items: [] });
 const zero = () => ({ cals: 0, protein: 0, carbs: 0, fat: 0 });
@@ -52,6 +52,7 @@ const defaultState = () => withPeople({
   rules: { ...DEFAULT_RULES },
   split: {}, // two people: { 'day|slot': true } where each eats their own main meal instead of the same one
   locks: {}, // { 'day|slot': true } — 🔒 main meals Auto-fill and 🎲 Shuffle week keep (portions still re-fitted)
+  snackShare: {}, // two people: { 'day|snacks': true } on days they both get the same snacks (snacks.js)
   stock: {}, // { foodId: grams already at home } — taken off the shopping list; fresh food here is 🥬 used up first
   budget: 0, // 💷 the most to spend on the shop (0 = no cap); Auto-fill leans to cheaper meals to stay under it
   dish: {}, // { 'session|mealId': { total, pot } } — cooked batch weights typed into the dish-out calculator (dish.js)
@@ -79,7 +80,7 @@ let mealQuery = ''; // view-only: the Meals tab search box
 let editingFoodId = null; // the food modal edits this food in place instead of adding one
 let editingSuppId = null;
 // view-only: the Ready tab's pill showing (a card's key, or 'all'), remembered in this browser
-let readyPane = (() => { try { return localStorage.getItem('ready_pane') || 'today'; } catch (e) { return 'today'; } })();
+let readyPane = (() => { try { return localStorage.getItem('ready_pane') || 'shoppinglist'; } catch (e) { return 'shoppinglist'; } })();
 let microCardOpen = false; // view-only: the Ready tab's micronutrient card stays open across re-renders
 let microView = 'avg'; // view-only: the micronutrient card shows the daily average ('avg') or the week total ('week')
 const openMicroDays = new Set(); // Week tab days showing their 🥗 nutrients

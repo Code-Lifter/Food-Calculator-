@@ -3,7 +3,7 @@
 // Portion sizes stay between these (same limits as the portion box) and round to 0.05
 const SIZE_MIN = 0.25, SIZE_MAX = 3;
 const roundSize = x => Math.min(SIZE_MAX, Math.max(SIZE_MIN, Math.round(x * 20) / 20));
-const snackCalsOf = day => day.snacks.reduce((s, id) => { const m = mealById(id); return s + (m ? portionTotals(m).cals : 0); }, 0);
+const snackCalsOf = day => day.snacks.reduce((s, id, i) => { const m = mealById(id); return s + (m ? slotTotals(m, sizeOf(day, snackKey(i)), flexOf(day, snackKey(i))).cals : 0); }, 0);
 
 // How far a day is from its targets, each as a share of its target. Calories come first (30×); then carbs
 // and fat. Protein over its goal counts for less than under it: extra protein is the least harmful miss.
@@ -42,7 +42,8 @@ const OVERRIDE_MIN = 0.5, OVERRIDE_MAX = 1.75, OVERRIDE_PULL = 0.02;
 // A day's totals are linear in the levers (portion size scales the 🔗 part; ↕ grams add their own),
 // so this solves for the best values directly instead of nudging: coordinate descent on the squared miss,
 // then rounding to the grid people can weigh (0.05 portions, whole grams) and a last nudge on that grid.
-// Snacks are eaten as they are. Returns false when the day has no main meals to size.
+// A snack's portion size is left as the person set it (half a banana is their call, not the solver's); its ↕ amounts, and
+// on ⚡ days its ingredients, are fitted like a main's. Returns false when the day has no main meals to size.
 function fitMains(day, target, d) {
   const mains = mainSlots().map(([slot]) => slot).filter(slot => { const m = mealById(day[slot]); return m && portionTotals(m).cals > 0; });
   if (!target || !mains.length) return false;
@@ -54,7 +55,7 @@ function fitMains(day, target, d) {
     fitMains(plain, target, d);
   }
   day.flex = {};
-  day.sizes = {};
+  day.sizes = Object.fromEntries(Object.entries(day.sizes || {}).filter(([key]) => key.startsWith('snack')));
   const goals = dayGoals(target);
   const forMains = Math.max(0, target - snackCalsOf(day) - suppTotals(d).cals);
   const shareSum = mains.reduce((s, slot) => s + slotShare(slot), 0);
@@ -62,14 +63,15 @@ function fitMains(day, target, d) {
   // Levers: { per: totals per unit, lo, hi, step, x (value), pref (where it would rather be), pull, set }
   const levers = [];
   const per100 = f => Object.fromEntries(MACROS.map(([k]) => [k, (f[k] || 0) / 100]));
-  mains.forEach(slot => {
-    const m = mealById(day[slot]);
+  const snackKeys = day.snacks.map((_, i) => snackKey(i)).filter(key => mealAt(day, key));
+  [...mains, ...snackKeys].forEach(slot => {
+    const m = mealAt(day, slot);
     const items = slotItems(m, 1);
     const ratio = items.filter(p => p.mode === 'ratio');
     // ⚡ Override: a meal cooked fresh has every ingredient moved on its own; a batch meal keeps its batch (the 🔗
     // part is still sized as a whole) and only its on-the-day 📌 extras move
     const free = day.override === true && !isBatchMeal(m);
-    if (ratio.length) {
+    if (ratio.length && mains.includes(slot)) {
       const per = totalsOfSlot(ratio);
       const rest = totalsOfSlot(items.filter(p => p.mode !== 'ratio')).cals;
       const pref = per.cals > 0 ? Math.min(SIZE_MAX, Math.max(FIT_SIZE_MIN, (forMains * slotShare(slot) / shareSum - rest) / per.cals)) : 1;
@@ -102,7 +104,7 @@ function fitMains(day, target, d) {
   });
   if (!levers.length) return true;
 
-  // Everything that doesn't move (fixed items, snacks, supplements), from the day as it stands at the preferred values
+  // Everything that doesn't move (fixed items, snack portions, supplements), from the day as it stands at the preferred values
   levers.forEach(l => l.set(l.x));
   const now = dayTotals(day, d);
   const base = Object.fromEntries(goals.map(([k]) => [k, now[k] - levers.reduce((s, l) => s + l.per[k] * l.x, 0)]));
@@ -159,11 +161,12 @@ function balanceDay(day, target, snacks, d) {
   const room = Math.max(0, target - suppTotals(d).cals);
   // With mains to size, snacks only take their ~10%; a day with no mains is filled with snacks
   const budget = hasMains ? room * SPLIT.snack * 1.3 : room * 1.03;
+  const kept = [...day.snacks]; // 🔒 ones: don't add the same again
   for (let n = 0; n < 4; n++) {
     const have = snackCalsOf(day);
     if (have >= (hasMains ? room * SPLIT.snack * 0.6 : room * 0.95)) break;
     if (day.snacks.length >= MAX_SNACKS) break;
-    const fits = snacks.filter(s => { const c = portionTotals(s).cals; return c > 0 && have + c <= budget; });
+    const fits = snacks.filter(s => { const c = portionTotals(s).cals; return c > 0 && have + c <= budget && !kept.includes(s.id); });
     if (!fits.length) break;
     day.snacks.push(fits[(d + n) % fits.length].id);
   }
@@ -194,7 +197,8 @@ function fillPlan(picks, target, snacks) {
     const day = emptyDay();
     if (state.plan[d] && state.plan[d].override) day.override = true; // ⚡ stays on through a refill
     mainSlots().forEach(([slot]) => { if (picks[d][slot]) day[slot] = picks[d][slot]; }); // only the slots this person eats
-    balanceDay(day, target, snacks, d);
+    keepLockedSnacks(state.plan[d], day);
+    balanceDay(day, target, snacks.filter(m => snackEaters(d).every(i => eats(i, m))), d);
     return day;
   });
 }
@@ -213,7 +217,7 @@ const sameDay = day => JSON.parse(JSON.stringify(day));
 // A copy of day d with one slot (or snack `idx`) swapped to meal `id`, re-fitted; and how far it misses
 function trySwap(day, d, slot, idx, id, target) {
   const trial = sameDay(day);
-  if (slot === 'snack') trial.snacks[idx] = id; else trial[slot] = id;
+  if (slot === 'snack') putSnack(trial, idx, id); else trial[slot] = id;
   if (target) fitMains(trial, target, d);
   return { day: trial, miss: target ? dayMiss(trial, d, target) : 0 };
 }
@@ -270,9 +274,10 @@ function improveWeek({ mains = true } = {}) {
       });
       who.forEach(i => withPerson(i, () => {
         const target = state.daily.cals;
-        const snacks = allSnacks.filter(m => eats(i, m));
+        const snacks = allSnacks.filter(m => snackEaters(d).every(p => eats(p, m)));
         let mine = best[i];
         mine.day.snacks.forEach((_, idx) => {
+          if (isSnackLocked(mine.day, idx)) return;
           snacks.filter(m => !mine.day.snacks.includes(m.id)).forEach(m => {
             const t = trySwap(mine.day, d, 'snack', idx, m.id, target);
             if (t.miss < mine.miss * 0.97) mine = t;
@@ -299,8 +304,8 @@ function improveWeek({ mains = true } = {}) {
 // it has already offered for that slot, until it runs out and starts over.
 const rerollSeen = new Map();
 function rerollSlot(d, slot, idx = 0) {
-  if (slot !== 'snack' && isLocked(d, slot)) { toast('That meal is 🔒 locked — unlock it to re-roll'); return; }
   const day = state.plan[d];
+  if (slot === 'snack' ? isSnackLocked(day, idx) : isLocked(d, slot)) { toast(`That ${slot === 'snack' ? 'snack' : 'meal'} is 🔒 locked — unlock it to re-roll`); return; }
   const target = state.daily.cals;
   const current = slot === 'snack' ? day.snacks[idx] : day[slot];
   const key = `${d}|${slot}|${idx}`;
@@ -308,7 +313,7 @@ function rerollSlot(d, slot, idx = 0) {
   seen.add(current);
   const uses = mainUses();
   // Two people: only meals the viewed person eats, and for a shared main, ones the other person eats too
-  const eaters = slot === 'snack' || isSplit(d, slot) ? [state.person] : everyone().filter(i => slotsOf(i).includes(slot));
+  const eaters = slot === 'snack' ? snackEaters(d) : isSplit(d, slot) ? [state.person] : everyone().filter(i => slotsOf(i).includes(slot));
   const allowed = m => suits(m, slot) && m.id !== current && eaters.every(i => eats(i, m))
     && (slot === 'snack' ? !day.snacks.includes(m.id) : (uses[m.id] || 0) < repeatCap() && keepsUntil(m, d));
   let pool = state.meals.filter(m => allowed(m) && !seen.has(m.id));
@@ -371,6 +376,7 @@ function autoFill({ shuffle = false } = {}) {
   // The person with the most meals a day has every slot anyone eats, so the week is solved as them
   const most = everyone().reduce((a, i) => (slotsOf(i).length > slotsOf(a).length ? i : a), state.person);
   const locked = lockedPicks();
+  const lockedCount = Object.keys(locked).length + lockedSnackCount();
   const { plan, relaxed } = withPerson(most, () => {
     // Shared mains come from meals everyone eating that slot eats; if there are none, any meal, and
     // swapOutDislikes() below gives whoever won't eat it their own
@@ -392,7 +398,7 @@ function autoFill({ shuffle = false } = {}) {
   if (!plan) { toast('Could not fill the week — try fewer rules'); return; }
   const snacks = state.meals.filter(m => hasType(m, 'snack'));
   state.split = {};
-  everyone().forEach(i => withPerson(i, () => fillPlan(withLocked(plan, locked, i), state.daily.cals, snacks.filter(m => eats(i, m)))));
+  everyone().forEach(i => withPerson(i, () => fillPlan(withLocked(plan, locked, i), state.daily.cals, snacks)));
   // A locked 👤 Own slot stays each person's own
   Object.entries(locked).forEach(([key, l]) => { if (l.split) state.split[key] = true; });
   swapOutDislikes();
@@ -400,6 +406,6 @@ function autoFill({ shuffle = false } = {}) {
   const trimmed = trimToBudget();
   commit();
   const done = shuffle ? '🎲 Week shuffled' : 'Week filled';
-  const kept = Object.keys(locked).length ? ` — kept ${plural(Object.keys(locked).length, 'locked meal')}` : '';
+  const kept = lockedCount ? ` — kept ${lockedCount} locked` : '';
   toast(`${done}${twoPeople() ? ' for both of you' : ''}${kept}${budgetNote(trimmed)}${relaxed.length ? relaxedNote(relaxed) : shuffle ? ' — press again for another layout' : ' — tweak any day you like'}`, { undoable: true });
 }

@@ -23,7 +23,7 @@ js/*.js             the app, split by job (34 files, see "Code map")
 | `meals` | 🍽️ Meals | `renderMeals()` — meal builder (🔗 ratio / 📌 fixed / ↕ range ingredients) |
 | `plan` | 📅 Week | `renderPlan()` — 1–10 day plan, auto-fill, ⚖️ fit portions |
 | `stock` | 🏠 At home | `renderStock()` — how much of each needed food is already in the house; comes off the shopping list |
-| `summary` | ✅ Ready | `renderSummary()` — shopping list, `storageCard()`, cooking plan, Day by day (each day shows `thawHtml()` — that night's freezer → fridge moves as ticks in `state.checked['thaw:<day eaten>|<mealId>']`), `microCard()` |
+| `summary` | ✅ Ready | `renderSummary()` — shopping list, `storageCard()` (boxes, then `costHtml()`), Day by day (each day shows `thawHtml()` — that night's freezer → fridge moves as ticks in `state.checked['thaw:<day eaten>|<mealId>']`), `microCard()` |
 
 The internal id `shopping` was kept when the tab was renamed to "Single Food Pantry". Don't rename the ids; share links and saved state use them.
 
@@ -37,16 +37,17 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 | `micros.js` | micronutrient totals, day/week averages, `microTargets`, `ulWarnings` |
 | `rules.js` | food tags, weekly rules, `solveWeek`/`planWithRules` |
 | `shopping.js` | `meta`, packs/prices, raw↔cooked, status colours, `plural`, `emptyNote` |
-| `render-core.js` | status bar (incl. `sugarCell`), tabs, step 1 render, prep-style switch |
+| `render-core.js` | tabs, step 1 render, prep-style switch |
 | `picker.js` | `searchPicker` (type-to-filter food/meal picker) |
 | `render-pantry.js` | step 2: `renderShopping`, `foodMicrosHtml` |
 | `render-meals.js` | step 3: meal builder + meal cards (`renderMeals`) |
 | `people.js` | one or two people (`state.people`, viewed one = `state.person`): `stashPerson`/`loadPerson`/`withPerson(i, fn)`, `viewPerson`, `syncPartners` (mirrors main meals to the other person on every commit), `allPlans`, `allSupplements`, `renderPersonBar`, `renderPeople` |
 | `dislikes.js` | two people: 👎 foods/meals a person won't eat (`state.people[i].dislikes = { foods, meals }`, string ids). `eats(i, m)`/`wontEat(i, m)` (a meal is off if marked or if it has a marked food), `swapOutDislikes()`, `dislikeButtons`, `dislikeNote`, `dislikeTag`. All no-ops with one person |
+| `snacks.js` | everything snack-only on the Week tab: per-snack size / amounts / lock kept in the day under `snack<idx>` (`snackKey`; always remove with `removeSnack`/`dropSnacks` so they shift together), `putSnack`, `keepLockedSnacks`, 👥 Same days (`state.snackShare['<day>\|snacks']`, `syncSnacks`), `snacksBoxHtml` |
 | `render-stock.js` | step 5, At home: `renderStock` — what's already in the house per food (`state.stock`, grams; counted foods typed as a count via `countUnit`). Typing updates only its row (`updateStockRow`) so the cursor stays; `shopLists()` subtracts it (main shop first, then the top-up). Cleared by Start a New Week; left out of share links. Also `renderUseUp`: the 🥬 Use it up card, where any perishable pantry food can be added to `state.stock` even if the plan doesn't need it yet |
 | `render-week.js` | step 4: rules card (with `budgetCardHtml`), `renderMacroLean` (Macro balance sliders → `state.macroLean`) + `renderPlan`. Each slot (snacks too) is a button that opens the meal picker; `amountsLine` shows ↕ picks and ⚡ override amounts; `dayIsOff` shows the Override hint |
-| `storage.js` | `batchIngredients(group)` (what one prep session's batch of a meal is made from; used by the cooking plan, Boxes & storage's per-meal lists and the copied PREP & STORAGE notes), `boxContents(group)` (each box's share of every ingredient, identical boxes grouped; on the Boxes & storage card and in the copied notes; labelled by `boxWhere`), `smallWeight`, `cookedNote`, `cookingSessions`, `portionParts`, `isBatchMeal`, `storagePlan`, `eveningReminders`, `thawHtml`, `noThawNote` |
-| `render-ready.js` | step 6: labels, storage/cooking/today/cost cards, `renderSummary` |
+| `storage.js` | `batchIngredients(group)` (what one prep session's batch of a meal is made from; used by Boxes & storage's per-meal lists and the copied PREP & STORAGE notes), `boxContents(group)` (each box's share of every ingredient, identical boxes grouped; on the Boxes & storage card and in the copied notes; labelled by `boxWhereHtml`, or `boxWhere` as plain text), `smallWeight`, `cookedNote`, `portionParts`, `isBatchMeal`, `storagePlan`, `eveningReminders`, `thawHtml`, `noThawNote` |
+| `render-ready.js` | step 6: labels, shopping list, Boxes & storage card (with the cost), Day by day, `renderSummary` |
 | `micro-display.js` | `microTone`, `microRows`, `microCard`, per-day nutrients |
 | `food-form.js` | micronutrient inputs, `openFoodModal` |
 | `supplements.js` | supplement maths, shopping lines, modal, `runMicroTests` |
@@ -73,14 +74,14 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 ## Data model notes
 - **Meal types are a loose rule.** Any main meal (`isMainMeal`: ticked for anything but snack) can fill any main slot; `suits(m, slot)` is the filter everywhere (auto-fill, `bestFor`, `improveWeek`, 🎲, `trimToBudget`, the picker). A meal not ticked for the slot (`typeOff`) costs `TYPE_OFF_FIT` in auto-fill's choice and goes through `typedMiss` when judged by fit. Snacks stay snack-only.
 - **⚡ Override** (`day.override`, per person per day): `fitMains` first fits the day the usual way, then lets ingredients move ½×–1¾× from there (`OVERRIDE_*`). A meal cooked fresh has every ingredient moved (its 🔗 amounts go in `day.flex` and win over the size); a batch meal keeps its batch and only its 📌 extras move. `slotItems` reads those `flex` amounts. Turning it off clears `flex` and re-fits; changing a portion size drops that slot's override amounts.
-- **💷 Budget** (`state.budget`, household, 0 = none) is compared with `shopCost()` (whole packs, less what's at home). It steers, it doesn't forbid: a week can still be over, and the toast, status bar, Week rules card and Ready cost card say by how much.
+- **💷 Budget** (`state.budget`, household, 0 = none) is compared with `shopCost()` (whole packs, less what's at home). It steers, it doesn't forbid: a week can still be over, and the toast, Week rules card and the cost section of Boxes & storage say by how much.
 - **The plan isn't fixed to Monday–Sunday.** `state.week = { start, days }` (household-wide, set in step 1's Prep Week card): the plan starts on weekday `start` (Monday = 0) and runs `days` days (1–10). `DAYS` and `ALL_DAYS` are filled **in place** by `setWeekShape()` (called from `applyState` and `setWeek`), so loop with `DAYS.map`/`DAYS.length`, never 7. Day `d`'s real weekday is `weekdayOf(d)`; short names go through `dayShort(d)` (past day 7 names repeat: "Monday (2)", "Mon 2"); the prep day before the plan (d = −1) is `prepDayName()`. `todayIndex()` is −1 when today falls after a short plan. `setWeek()` (people.js) resizes everyone's plan by position and keeps every-day supplements every day.
 - Foods store nutrition **per 100 g**: `cals` (always kcal internally; kJ is display only), `protein`, `carbs`, `fat`, `fibre`, and optional `micros` ({ key: number }).
 - A missing micronutrient key means **unknown, not zero**. `cleanMicros()` keeps only real numbers. The nutrient list is `NUTRIENTS`, grouped by `NUTRIENT_GROUPS`.
 - Batch meals (`isBatchMeal`) are cooked on a prep day and boxed: either `servings > 1` with 🔗 ratio ingredients (only the ratio part goes in the box; extras are added on the day), or `prepAhead: true` (🍱 a one-portion recipe made for the whole week; the whole portion goes in the box). `storagePlan()` puts each box in the fridge, the freezer (after `fridgeDays`, if `freezes`) or flags it as 'over'.
 - Boxes are shown as a **share of the cooked batch** (`b.share` from `setBatchShares`, text via `boxShareText`: "1.2 portions · 23% of the batch"), not a predicted cooked weight: people weigh the cooked batch and split it. Shares are per prep session and meal, by portions (🍱 make-ahead boxes by raw weight).
 - **⚖️ Dish-out calculator** (dish.js): `state.dish['session|mealId'] = { total, pot }`; `dishGrams` splits the net weight by exact `b.share` into whole grams that add up. Typing updates only that card. Cleared with the week; left out of share links.
-- **🔒 Locks** (`state.locks['day|slot']`, household-wide like `split`): Auto-fill/🎲 Shuffle week keep that main meal (`lockedPicks` → `solveWeek`'s `fixed`, `withLocked`), `improveWeek`, `swapOutDislikes` and the slot's 🎲 skip it; portions are still fitted.
+- **🔒 Locks** (`state.locks['day|slot']`, household-wide like `split`): Auto-fill/🎲 Shuffle week keep that main meal (`lockedPicks` → `solveWeek`'s `fixed`, `withLocked`), `improveWeek`, `swapOutDislikes` and the slot's 🎲 skip it; portions are still fitted. A snack's lock is per person, in the day itself (`day.locks.snack0`), and keeps its portion size too.
 - The pantry is a library: foods are never auto-removed, and `f.grams` (what to buy) is always derived from the week plan by `syncDerivedGrams()` on every `commit`. There is no fixed/🔒 amount any more; `normaliseFood` deletes the old `locked` field from saves.
 - Weights are raw. Cooked mode converts using cooked factors (rice ×2.9, pasta ×2.2, chicken ×0.73).
 
@@ -95,8 +96,9 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 - It's opened from 📋 Examples on step 2 or 📋 Example in the header (`open-json` with `data-focus="examples"`). The header's 📂 Load and 💾 Save open the same JSON modal with `data-focus="load"`/`"save"`; `openJsonModal()` shows only that section. `loadExample()` replaces everything (two-click confirm), then sizes the week to the live targets. `addExampleFoods()` merges by name: your foods and meals win, and example meals are re-pointed at your foods. Copy and download give the example as JSON.
 
 ## Shared UI pieces (css/styles.css)
-- **Delete needs two clicks.** Put `data-confirm="Click again to delete"` on any `data-action` button: the click handler in `events.js` (`confirmClick`) arms it on the first click (red, shows that text, 4 s) and only runs the action on the second. Used by delete meal / supplement / unused food, Clear week and Clear at-home. A food that meals use shows its "used by" warning instead; Erase everything has its own older version.
+- **Delete needs two clicks.** Put `data-confirm="Click again to delete"` on any `data-action` button: the click handler in `events.js` (`confirmClick`) arms it on the first click (red, shows that text, 4 s) and only runs the action on the second. Used by delete meal / supplement / unused food, remove snack (its ✕ and the picker's button), Clear week and Clear at-home. A food that meals use shows its "used by" warning instead; Erase everything has its own older version.
 - Edit and Delete are always `.btn-edit` (✏️) and `.btn-del` (🗑), bottom-right in a `.card-foot`.
+- The Week tab puts each section of its top card, and each meal / snacks / tools row in a day, in a `.week-box`.
 - Food and meal cards share `.macro-tiles` (kcal / protein / carbs / fat), `.chip` (+ `chip-brand`, `chip-sky`, `chip-muted`) for facts, and `details.micro-fold` for anything folded away (a food's vitamins and minerals, the Week tab's how-it-works text).
 
 ## Ready tab folding and labels
@@ -109,18 +111,19 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 - `mealsPerDay` is per person too (it's in `PERSON_KEYS`). Household loops use `allPlans()` → `{ who, plan, n }` and must call `dayPortions(day, n)`; `slotsOf(i)` gives a person's main slots.
 - `state.split['<day>|<slot>'] = true` marks a slot where each person picks their own main meal (👥 Same / 👤 Own on the Week tab, action `toggle-split`). `syncPartners()` skips split slots and slots only one person has. Auto-fill, 🎲 Shuffle week, Clear and Start a New Week reset the splits.
 - 🎲 Shuffle week = `autoFill({ shuffle: true })`: random noise (`SHUFFLE_NOISE`) on each meal's fit, then `improveWeek({ mains: 'rescue' })`, which only swaps mains on days still more than 3% off calories.
-- **Main meals are shared, the rest is per person.** `commit()` calls `syncPartners()`: the other person's main slots are set to match the viewed person's, and any day that changed is re-fitted to their targets. Snacks, portion sizes, ↕ picks, macro balance and supplements are each person's own.
-- Household totals go through `allPlans()`: `plannedGrams`, `mealCounts`, `storagePlan` (each box has `who`), `cookingSessions`, `phaseGrams`, and `allSupplements()` for supplement shopping/cost. `boxesBySlot(boxes, who = state.person)` gives one person's boxes.
+- **Main meals are shared, the rest is per person.** `commit()` calls `syncPartners()`: the other person's main slots are set to match the viewed person's, and any day that changed is re-fitted to their targets. Snacks, portion sizes, ↕ picks, macro balance and supplements are each person's own. Snacks default to 👤 Own; a day marked 👥 Same (`state.snackShare`) copies the viewed person's snacks and locks across, unless the other person won't eat one (then it goes back to Own).
+- `fitMains` never changes a snack's portion size, only its ↕ amounts (and, on ⚡ days, its ingredients).
+- Household totals go through `allPlans()`: `plannedGrams`, `mealCounts`, `storagePlan` (each box has `who`), `phaseGrams`, and `allSupplements()` for supplement shopping/cost. `boxesBySlot(boxes, who = state.person)` gives one person's boxes.
 - Auto-fill picks mains by the average `fitScore` across people, fills each person, then `improveWeek()` swaps a main only if both people's days together get better. ⚖️ Fit portions sizes everyone.
 - **👎 Won't eat** (dislikes.js): each person can mark pantry foods and meals (`toggle-dislike`). Auto-fill only picks shared mains everyone in that slot eats (falling back to any meal if none), filters snacks per person, and `improveWeek`/`rerollSlot` skip meals someone in the group won't eat. `syncPartners()` never copies a meal the other person won't eat: it marks the slot split and, if theirs is empty, fills it with `bestFor()` (autofill.js). Adding a dislike, and every auto-fill, runs `swapOutDislikes()`: that person's offending mains become 👤 Own with their best-fitting alternative; snacks are swapped or dropped. A meal picked by hand isn't changed, just flagged 👎 on the Week tab.
-- Ready tab: Today and Day by day show a block per person; "week at a glance" and micronutrients show the viewed person; shopping, At home, cost, boxes, labels and cooking are combined.
+- Ready tab: Day by day shows a block per person; micronutrients show the viewed person; shopping, At home, cost, boxes and labels are combined.
 
 ## Micronutrient colours
 `microRows(m, kcal, days)` → rows with `tone` from `microTone()`:
 - Nutrients with a target: green at 90% of the target or more, yellow at 50–90%, red under 50%.
 - Sodium: green ≤ 2,000 mg, yellow ≤ 2,300 mg, red above.
 - Saturated fat: green ≤ 10% of energy, yellow ≤ 12%, red above.
-- Sugars (total, as on labels): green ≤ 18% of energy (`SUGAR_PCT`, the UK/EU 90 g-on-2,000-kcal reference intake), yellow ≤ 22.5%, red above. Also the status bar's Sugar / day tile (`sugarCell`, grey "?" when under 70% of food has a sugars value).
+- Sugars (total, as on labels): green ≤ 18% of energy (`SUGAR_PCT`, the UK/EU 90 g-on-2,000-kcal reference intake), yellow ≤ 22.5%, red above.
 - Above the upper level (`UL`, per day) is always red.
 
 Targets are the NHMRC (Australia/NZ) Nutrient Reference Values, picked by sex and age band in `microTargets()`. The Ready-tab card has a Daily average / Week total pill (`microView`). The week total multiplies the amounts and the targets by the number of planned days.

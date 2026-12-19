@@ -1,39 +1,6 @@
-// render-core.js — Status bar, tabs, step 1 (stats + targets) and the prep-style switch.
+// render-core.js — Tabs, step 1 (stats + targets) and the prep-style switch.
 
 // --- Rendering ---
-function renderStatus() {
-  const wt = weekly(), pt = planTotals(), shop = shopCost();
-  const cell = (label, value, color, mark = '', cls = '') => `
-    <div class="min-w-0 ${cls}">
-      <span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider truncate">${label}</span>
-      <span class="block text-sm sm:text-lg font-bold truncate ${color}">${mark}${value}</span>
-    </div>`;
-  $('status-bar').innerHTML =
-    cell('Week target', wt.cals ? `${fmt(wt.cals)} kcal` : '—', 'text-slate-100') +
-    (shop.priced
-      ? budgetOn()
-        ? cell(`Shop / ${money(state.budget)} cap`, money(shop.total), shop.total > state.budget ? 'text-rose-400' : 'text-emerald-400', shop.total > state.budget ? '<span aria-hidden="true">▲</span><span class="sr-only">over budget: </span> ' : '')
-        : cell('Shop estimate', money(shop.total), 'text-slate-100')
-      : cell('Pantry', plural(state.foods.length, 'food'), 'text-slate-100')) +
-    cell('Planned', `${fmt(pt.cals)} kcal`, statusColor(pt.cals, wt.cals), statusMark(pt.cals, wt.cals)) +
-    cell('Protein planned', wt.protein ? `${fmt(pt.protein)} / ${fmt(wt.protein)}g` : `${fmt(pt.protein)}g`, statusColor(pt.protein, wt.protein), statusMark(pt.protein, wt.protein)) +
-    sugarCell(cell);
-}
-
-// Daily average sugars from the planned food (and supplements) against the 18%-of-energy guide.
-// Grey "?" when under half the food eaten has a sugars value.
-function sugarCell(cell) {
-  const w = weekMicros();
-  const wide = 'col-span-2 sm:col-span-1'; // a row of its own on phones
-  if (!w.days) return cell('Sugar / day', '—', 'text-slate-100', '', wide);
-  const g = (w.food.sugars || 0) + (w.supp.sugars || 0);
-  const kcal = w.kcal || state.daily.cals;
-  const guide = kcal * SUGAR_PCT / 100 / 4;
-  if ((w.coverage.sugars || 0) < COVERAGE_MIN) return cell('Sugar / day', `${fmt(g)}g ?`, 'text-slate-400', '', wide);
-  const tone = guide ? microTone(g / guide, 'sugars') : MICRO_TONES.none;
-  return cell('Sugar / day', `${fmt(g)}${guide ? ` / ${fmt(guide)}` : ''}g`, tone.text, '', wide);
-}
-
 function renderTabs() {
   document.querySelectorAll('.tab-btn').forEach(btn => {
     const active = btn.dataset.tab === state.tab;
@@ -48,7 +15,7 @@ function renderStats() {
   const s = state.stats;
   const off = 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white';
   document.querySelectorAll('.gender-btn').forEach(b => {
-    b.className = `gender-btn px-3 py-1 rounded-md transition-colors ${b.dataset.value === s.gender ? 'bg-emerald-500 text-slate-900' : 'text-slate-400 hover:text-white'}`;
+    b.className = `gender-btn px-3 py-1 rounded-md transition-colors ${b.dataset.value === s.gender ? `${b.dataset.value === 'female' ? 'bg-pink-400' : 'bg-sky-400'} text-slate-900` : 'text-slate-400 hover:text-white'}`;
     b.setAttribute('aria-pressed', b.dataset.value === s.gender);
   });
   document.querySelectorAll('.goal-btn').forEach(b => {

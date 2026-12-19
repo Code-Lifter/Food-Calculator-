@@ -55,7 +55,8 @@ const newPerson = name => {
 
 // By default everyone eats the same main meals. After a change to the viewed person's week, the other person's
 // main slots are brought in line — except slots marked "own meal" (state.split) and slots only one of them has
-// (different meals a day) — and any day that changed is re-sized for their own targets. Snacks stay theirs.
+// (different meals a day) — and any day that changed is re-sized for their own targets. Snacks stay theirs,
+// except on days marked 👥 Same (syncSnacks).
 function syncPartners() {
   stashPerson();
   if (!twoPeople()) return;
@@ -79,7 +80,8 @@ function syncPartners() {
         delete day.flex[slot];
         changed = true;
       });
-      day.snacks = day.snacks.filter(id => mealById(id));
+      dropSnacks(day, id => !mealById(id));
+      if (syncSnacks(i, d, mine[d], day)) changed = true;
       if (changed) dirty.push(d);
     });
     if (dirty.length || refill.length) withPerson(i, () => {
@@ -104,7 +106,7 @@ function setWeek(start, n) {
     // An every-day supplement stays every day; a picked set keeps the days still in the plan
     p.supplements.forEach(x => { x.days = x.days.length === oldN ? [...ALL_DAYS] : x.days.filter(d => d < n); });
   });
-  [state.split, state.locks].forEach(flags => Object.keys(flags).forEach(k => { if (Number(k.split('|')[0]) >= n) delete flags[k]; }));
+  [state.split, state.locks, state.snackShare].forEach(flags => Object.keys(flags).forEach(k => { if (Number(k.split('|')[0]) >= n) delete flags[k]; }));
   if (n < 2) state.prep.mode = 'freezer';
   state.prep.second = Math.min(state.prep.second, lastSecondPrep());
   state.viewDay = Math.min(state.viewDay, n - 1);
@@ -117,6 +119,7 @@ function clearAllPlans() {
   state.people.forEach(p => { p.plan = emptyPlan(); });
   state.split = {};
   state.locks = {};
+  state.snackShare = {};
   // Weights and served ticks belong to the week that was cooked
   state.dish = {};
   Object.keys(state.checked).forEach(k => { if (k.startsWith('dish:')) delete state.checked[k]; });
@@ -124,7 +127,7 @@ function clearAllPlans() {
 }
 
 // --- Rendering ---
-// The switch under the status bar (two people only): whose targets, week and day-by-day are on screen
+// The switch above the step tabs (two people only): whose targets, week and day-by-day are on screen
 function renderPersonBar() {
   const bar = $('person-bar');
   bar.classList.toggle('hidden', !twoPeople());

@@ -12,7 +12,6 @@ const PANEL_RENDERERS = {
 
 function renderAll() {
   renderHistory();
-  renderStatus();
   renderPersonBar();
   renderTabs();
   PANEL_RENDERERS[state.tab]();

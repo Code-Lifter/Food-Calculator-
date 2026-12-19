@@ -30,7 +30,7 @@ function pickerRows() {
   // Two people: a shared main is eaten by both, so both people's 👎 count
   const other = twoPeople() ? 1 - state.person : -1;
   const shared = slot !== 'snack' && other >= 0 && slotsOf(other).includes(slot) && !isSplit(d, slot);
-  const eaters = shared ? [state.person, other] : [state.person];
+  const eaters = slot === 'snack' ? snackEaters(d) : shared ? [state.person, other] : [state.person];
   const pool = state.meals.filter(m => suits(m, slot));
   return (pool.length ? pool : state.meals).map(m => {
     const trial = target ? trySwap(day, d, slot, at, m.id, target) : null;
@@ -91,6 +91,9 @@ function renderMealPicker() {
     : 'Set your daily calories in step 1 to see which meals fit the day best.';
   const current = slot === 'snack' ? pickFor.idx != null : !!state.plan[d][slot];
   $('meal-pick-clear').classList.toggle('hidden', !current);
+  // Removing a snack asks twice, like its ✕ on the Week tab
+  disarm($('meal-pick-clear'));
+  if (slot === 'snack') $('meal-pick-clear').dataset.confirm = 'Click again to remove'; else delete $('meal-pick-clear').dataset.confirm;
   $('meal-pick-clear').textContent = slot === 'snack' ? 'Remove snack' : `Clear ${slotLabel(slot).toLowerCase()}`;
 }
 
@@ -103,7 +106,7 @@ function pickMeal(id) {
   const at = slot === 'snack' ? (idx != null ? idx : day.snacks.length) : 0;
   if (slot === 'snack' && idx == null && day.snacks.length >= MAX_SNACKS) { toast(`${MAX_SNACKS} snacks is the most for one day`); return; }
   if (target) state.plan[d] = trySwap(day, d, slot, at, id, target).day;
-  else if (slot === 'snack') day.snacks[at] = id;
+  else if (slot === 'snack') putSnack(day, at, id);
   else { day[slot] = id; delete day.sizes[slot]; delete day.flex[slot]; }
   $('meal-pick-modal').close();
   commit();
@@ -115,7 +118,7 @@ function clearPicked() {
   if (!pickFor) return;
   const { d, slot, idx } = pickFor;
   const day = state.plan[d];
-  if (slot === 'snack') { if (idx != null) day.snacks.splice(idx, 1); }
+  if (slot === 'snack') { if (idx != null) removeSnack(day, idx); }
   else {
     day[slot] = '';
     delete day.sizes[slot];

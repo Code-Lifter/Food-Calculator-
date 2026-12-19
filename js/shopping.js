@@ -11,12 +11,6 @@ function meta(f) {
   return m;
 }
 
-// prep → [where it's cooked, verb]; foods with no prep need no cooking
-const PREP_METHODS = {
-  boil: ['hob', 'Boil'], simmer: ['hob', 'Simmer'], pan: ['hob', 'Pan-fry'], steam: ['hob', 'Steam'],
-  roast: ['oven', 'Roast'], bake: ['oven', 'Bake'], pantry: ['pantry', '']
-};
-const PREP_GROUPS = [['hob', '🔥 On the hob'], ['oven', '♨️ In the oven'], ['none', '🥣 No cooking — mix & portion'], ['pantry', '🫙 For cooking']];
 const fmtWeight = g => g >= 1000 ? `${fmt1(g / 1000)}kg` : `${fmt(g)}g`;
 
 const money = n => `${currencySymbol()}${n.toFixed(2)}`;

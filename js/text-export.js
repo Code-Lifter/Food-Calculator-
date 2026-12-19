@@ -111,7 +111,7 @@ function mealPlanText(only = null) {
   };
   const daysOf = () => { const boxAt = boxesBySlot(boxes); return state.plan.map((day, d) => {
     const n = slot => { const m = mealById(day[slot]); return m ? portion(m, sizeOf(day, slot), flexOf(day, slot)) + detail(m, sizeOf(day, slot), flexOf(day, slot), boxAt.get(`${d}|${slot}`)) : '—'; };
-    const snacks = day.snacks.map((id, i) => [mealById(id), i]).filter(([m]) => m).map(([m, i]) => `\n    ${portion(m)}${detail(m, 1, {}, boxAt.get(`${d}|snack${i}`))}`).join('') || ' —';
+    const snacks = day.snacks.map((id, i) => [mealById(id), i]).filter(([m]) => m).map(([m, i]) => { const of = [m, sizeOf(day, snackKey(i)), flexOf(day, snackKey(i))]; return `\n    ${portion(...of)}${detail(...of, boxAt.get(`${d}|${snackKey(i)}`))}`; }).join('') || ' —';
     const dt = dayTotals(day, d);
     const tonight = evenings[d].map(r => `\n  ${r}`).join('');
     return `${DAYS[d]} — ${fmt(dt.cals)} kcal (${macroLine(dt)})${mainSlots().map(([slot, label]) => `\n  ${label}: ${n(slot)}`).join('')}\n  Snacks:${snacks}${suppText(d)}${tonight}`;

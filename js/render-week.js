@@ -89,7 +89,7 @@ function renderPlan() {
   renderRules();
   renderMacroLean();
   $('plan-people-note').innerHTML = twoPeople() ? `
-    <p class="text-xs text-slate-300 bg-emerald-950/30 border border-emerald-800/50 rounded-lg px-3 py-2">👥 You're planning <b class="text-brand">${esc(personName(state.person))}</b>'s week. You both eat the same main meals unless you say otherwise: change one here and ${esc(personName(1 - state.person))}'s changes too, re-sized for them. Want different meals somewhere? Press <b>👥 Same</b> on that meal to make it <b>👤 Own</b>, then each pick your own. Meals a day, portion sizes, snacks and the macro balance are each person's own.</p>` : '';
+    <p class="text-xs text-slate-300 bg-emerald-950/30 border border-emerald-800/50 rounded-lg px-3 py-2">👥 You're planning <b class="text-brand">${esc(personName(state.person))}</b>'s week. You both eat the same main meals unless you say otherwise: change one here and ${esc(personName(1 - state.person))}'s changes too, re-sized for them. Want different meals somewhere? Press <b>👥 Same</b> on that meal to make it <b>👤 Own</b>, then each pick your own. Snacks are each person's own unless you press <b>👤 Own</b> on them to make them <b>👥 Same</b>. Meals a day, portion sizes and the macro balance are always each person's own.</p>` : '';
 
   const target = state.daily.cals;
 
@@ -141,17 +141,21 @@ function renderPlan() {
 
   $('plan-grid').innerHTML = state.plan.map((day, d) => {
     const dt = dayTotals(day, d);
+    // Warnings, the open 🥗 nutrients panel and the ⚡ hint: boxed only when there's something to show
+    const notes = dayExtrasHtml(day, d, dt, ul) + (!day.override && dayIsOff(dt) && mainSlots().some(([slot]) => mealById(day[slot]))
+      ? `<p class="text-[11px] text-amber-300">These meals can't quite reach your targets. <b>⚡ Override</b> lets the planner change the ingredient amounts for this day.</p>` : '');
     return `
       <div class="${d === view ? '' : 'hidden md:block'} bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-md space-y-3">
+        <div class="week-box space-y-2">
         <div class="flex items-baseline justify-between">
           <h3 class="font-bold text-slate-100">${DAYS[d]}${d === todayIndex() ? ' <span class="text-xs font-semibold text-brand">· today</span>' : ''}</h3>
           <span class="text-sm font-bold ${statusColor(dt.cals, target)}">${statusMark(dt.cals, target)}${fmt(dt.cals)}${target ? ` / ${fmt(target)}` : ''} kcal</span>
         </div>
         ${progressBar(dt.cals, target)}
-        <div class="text-[11px] text-slate-400 flex gap-4">
-          <span class="${statusColor(dt.protein, state.daily.protein)}">P: ${fmt(dt.protein)}${state.daily.protein ? `/${fmt(state.daily.protein)}` : ''}</span>
-          <span class="${statusColor(dt.carbs, state.daily.carbs)}">C: ${fmt(dt.carbs)}${state.daily.carbs ? `/${fmt(state.daily.carbs)}` : ''}</span>
-          <span class="${statusColor(dt.fat, state.daily.fat)}">F: ${fmt(dt.fat)}${state.daily.fat ? `/${fmt(state.daily.fat)}` : ''}</span>
+        <div class="flex flex-wrap gap-1.5">
+          ${[['protein', 'P'], ['carbs', 'C'], ['fat', 'F']].map(([k, letter]) =>
+            `<span class="macro-pill ${statusColor(dt[k], state.daily[k])}">${letter}: ${fmt(dt[k])}${state.daily[k] ? `/${fmt(state.daily[k])}` : ''}</span>`).join('')}
+        </div>
         </div>
         ${mainSlots().map(([slot, label]) => {
           const size = sizeOf(day, slot);
@@ -166,7 +170,7 @@ function renderPlan() {
                 title="${own ? `Each of you has your own ${label.toLowerCase()} today. Press to go back to the same meal for both.` : `You both eat the same ${label.toLowerCase()}. Press to pick different meals for this one.`}"
                 class="normal-case font-semibold px-1.5 py-0.5 rounded border transition-colors ${own ? 'border-amber-600/70 bg-amber-950/40 text-amber-300 hover:bg-amber-900/40' : 'border-slate-700 text-slate-400 hover:text-slate-200'}">${own ? '👤 Own' : '👥 Same'}</button>`;
           return `
-          <div>
+          <div class="week-box">
             <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1"><span>${label}${day[slot] && size !== 1 ? ` <span class="normal-case text-brand">· ${plural(size, 'portion')}</span>` : ''}</span>${share}</div>
             ${own ? `<div class="mb-1 text-[11px] text-amber-200/80">${esc(personName(other))} has: <b>${theirs ? esc(theirs.name) : 'nothing picked'}</b></div>` : ''}
             ${(() => {
@@ -187,46 +191,12 @@ function renderPlan() {
                 class="shrink-0 rounded-lg px-2 py-1.5 text-sm border transition-colors ${isLocked(d, slot) ? 'bg-emerald-950/50 border-brand' : 'bg-slate-700 hover:bg-slate-600 border-slate-600 opacity-60 hover:opacity-100'}">${isLocked(d, slot) ? '🔒' : '🔓'}</button>` : ''}
             </div>
             ${amountsLine(day, slot, size)}
-            ${(() => {
-              const b = boxAt.get(`${d}|${slot}`);
-              if (!b || b.place === 'fridge') return '';
-              return b.place === 'freezer'
-                ? `<div class="mt-1 text-[11px] text-sky-300">🧊 Freezer box · ${b.after} days after prep</div>`
-                : `<div class="mt-1 text-[11px] font-semibold text-amber-300">⚠ ${b.after} days after prep — doesn't freeze (keeps ${plural(fridgeDaysOf(b.meal), 'day')})</div>`;
-            })()}
+            ${boxPlaceNote(boxAt.get(`${d}|${slot}`))}
           </div>`;
         }).join('')}
-        <div>
-          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide mb-1">Snacks <span class="normal-case font-normal">· ${day.snacks.length}/${MAX_SNACKS}</span></div>
-          <div class="space-y-1.5">
-            ${day.snacks.map((id, s) => {
-              const m = mealById(id);
-              if (!m) return '';
-              const b = boxAt.get(`${d}|snack${s}`);
-              const stale = b && b.place === 'over';
-              const no = wontEat(state.person, m);
-              return `
-              <div>
-                ${no ? `<div class="mb-1 text-[11px] font-semibold text-rose-300">👎 ${esc(personName(state.person))} doesn't eat ${esc(no)}</div>` : ''}
-                <div class="flex gap-2 items-center">
-                  ${pickBtn(d, 'snack', m, '', s)}
-                  <button data-action="reroll" data-day="${d}" data-slot="snack" data-idx="${s}" title="Re-roll: swap in a different snack that fits the day" aria-label="Re-roll snack ${esc(m.name)}"
-                    class="shrink-0 bg-slate-700 hover:bg-slate-600 border border-slate-600 rounded-lg px-2 py-1.5 text-sm transition-colors">🎲</button>
-                  <button data-action="remove-snack" data-day="${d}" data-idx="${s}" aria-label="Remove snack ${esc(m.name)}" title="Remove this snack"
-                    class="shrink-0 bg-slate-700 hover:bg-slate-600 border border-slate-600 hover:border-rose-500 text-slate-300 hover:text-rose-300 rounded-lg px-2.5 py-1.5 text-sm transition-colors">✕</button>
-                </div>
-                ${stale ? `<div class="mt-1 text-[11px] font-semibold text-amber-300">⚠ ${b.after} days after prep — doesn't freeze</div>` : ''}
-              </div>`;
-            }).join('')}
-            ${day.snacks.length < MAX_SNACKS
-              ? `<div class="flex">${pickBtn(d, 'snack', null, '+ Add a snack')}</div>`
-              : `<p class="text-[11px] text-slate-500">${MAX_SNACKS} snacks is the most for one day</p>`}
-          </div>
-        </div>
-        ${dayExtrasHtml(day, d, dt, ul)}
-        ${!day.override && dayIsOff(dt) && mainSlots().some(([slot]) => mealById(day[slot]))
-          ? `<p class="text-[11px] text-amber-300">These meals can't quite reach your targets. <b>⚡ Override</b> lets the planner change the ingredient amounts for this day.</p>` : ''}
-        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-700/60 text-xs">
+        ${snacksBoxHtml(day, d, boxAt, pickBtn)}
+        ${notes.trim() ? `<div class="week-box space-y-2">${notes}</div>` : ''}
+        <div class="week-box flex flex-wrap items-center gap-2 text-xs">
           ${d > 0 ? `<button data-action="same-as-yesterday" data-day="${d}" class="${miniBtn}">⇐ Same as ${dayShort(d - 1)}</button>` : ''}
           <button data-action="copy-to-weekdays" data-day="${d}" class="${miniBtn}">Copy to weekdays</button>
           <select data-action="swap-day" data-day="${d}" aria-label="Swap ${DAYS[d]} with another day" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-300">
@@ -242,13 +212,22 @@ function renderPlan() {
   }).join('');
 }
 
+// Bullet list of [{ food, grams }, mark after the name] pairs, weight first
+const amountsList = rows => rows.length ? `<ul class="mt-1.5 pl-4 list-disc text-[11px] text-slate-400 leading-relaxed">${rows.map(([p, mark]) => `<li><b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}${mark}</li>`).join('')}</ul>` : '';
+// The mark after an amount the planner picked: ↕ a range, ⚡ changed by Override
+const amountMark = (p, fx) => (p.mode === 'range' ? ' ↕' : fx[p.item.foodId] != null ? ' <span class="text-amber-300">⚡</span>' : '');
+// Under a meal or snack: its box is in the freezer, or won't keep that long
+const boxPlaceNote = b => !b || b.place === 'fridge' ? ''
+  : b.place === 'freezer' ? `<div class="mt-1 text-[11px] text-sky-300">🧊 Freezer box · ${b.after} days after prep</div>`
+  : `<div class="mt-1 text-[11px] font-semibold text-amber-300">⚠ ${b.after} days after prep — doesn't freeze (keeps ${plural(fridgeDaysOf(b.meal), 'day')})</div>`;
+
 // Under a main meal: the amounts the planner picked — ↕ ranges, and ⚡ override changes
 function amountsLine(day, slot, size) {
   const m = mealById(day[slot]);
   if (!m) return '';
   const fx = flexOf(day, slot);
   const picks = slotItems(m, size, fx).filter(p => p.mode === 'range' || fx[p.item.foodId] != null);
-  return picks.length ? `<div class="mt-1 text-[11px] text-slate-400">${picks.map(p => `${p.mode === 'range' ? '↕' : '<span class="text-amber-300">⚡</span>'} ${esc(p.food.name)} <b class="text-slate-300">${fmt(p.grams)}g</b>`).join(' · ')}</div>` : '';
+  return amountsList(picks.map(p => [p, amountMark(p, fx)]));
 }
 
 // A day off its targets: calories more than 5% out, or a macro more than 10%

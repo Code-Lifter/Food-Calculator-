@@ -1,4 +1,4 @@
-// render-ready.js — Step 5, Ready: box labels, storage/cooking/cost/today cards, shopping list, day by day.
+// render-ready.js — Step 6, Ready: box labels, shopping list, boxes & storage (with the cost), day by day.
 
 // Calendar date of a plan day (0 = the plan's first day; -1 = the prep day before it). The plan is the one
 // running today, or, if today falls after it, the next one
@@ -41,7 +41,14 @@ function fitLabels(n) {
 // Box counts, the busiest night for fridge space, and boxes that break their shelf life
 function storageCard() {
   const { preps, boxes } = storagePlan();
-  if (!boxes.length) return '';
+  const cost = costHtml();
+  // Nothing boxed (every meal cooked fresh): the card still carries the cost
+  if (!boxes.length) return cost && `
+    <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md space-y-3">
+      <h2 class="text-lg font-bold text-slate-100">📦 Boxes &amp; storage</h2>
+      <p class="text-sm text-slate-400">No prep boxes this week: every meal is made fresh.</p>
+      ${cost}
+    </div>`;
   const count = place => boxes.filter(b => b.place === place).length;
   // A fridge box waits from its prep night until the night before it's eaten; a frozen one only that last night
   let peak = 0, peakNight = -1;
@@ -67,12 +74,13 @@ function storageCard() {
         : `One prep day on ${prepDayName()}: boxes eaten after their fridge life go in the freezer.`}
         <button data-goto="target" class="no-print underline">Change prep style</button></p>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        ${cell('Fridge boxes', count('fridge') + over.length, 'from the prep session')}
-        ${cell('Freezer boxes', count('freezer'), count('freezer') ? 'thaw in the fridge the night before' : '')}
-        ${cell('Most in the fridge', `${peak} at once`, `${peakNight < 0 ? prepDayName() : DAYS[peakNight]} night`)}
+        ${cell('🥛 Fridge boxes', count('fridge') + over.length, 'from the prep session')}
+        ${cell('🧊 Freezer boxes', count('freezer'), count('freezer') ? 'thaw in the fridge the night before' : '')}
+        ${cell('🥛 Most in the fridge', `${peak} at once`, `${peakNight < 0 ? prepDayName() : DAYS[peakNight]} night`)}
       </div>
       ${prepMealsHtml(preps, boxes)}
       ${over.length ? `<div class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">⚠ Past their fridge life and the meal doesn't freeze: ${over.map(b => `<b>${esc(b.meal.name)}</b> (${DAYS[b.d]} ${b.label.toLowerCase()}, ${b.after} days after prep)`).join(', ')}. Move them earlier in the week on the Week tab${state.prep.mode === 'two' ? '' : ', or switch to two prep days'}.</div>` : ''}
+      ${cost}
     </div>`;
 }
 
@@ -105,7 +113,7 @@ function prepMealsHtml(preps, boxes) {
                 ${g.boxes.length > 1 ? '<p class="text-[11px] text-slate-400">Weigh the whole batch once it\'s cooked and type it in the calculator below. Leave out anything added on the day.</p>' : ''}
                 ${boxContents(g).map(c => `
                   <div class="text-xs bg-slate-950/50 border border-slate-700/50 rounded-md px-2.5 py-1.5">
-                    <div class="font-semibold text-slate-200">${c.boxes.length > 1 ? `${c.boxes.length} boxes: ` : ''}${c.boxes.map(b => esc(boxWhere(b, g.boxes))).join(' · ')}
+                    <div class="font-semibold text-slate-200 flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">${c.boxes.length > 1 ? `${c.boxes.length} boxes: ` : ''}${c.boxes.map(b => boxWhereHtml(b, g.boxes)).join('')}
                       <span class="font-normal text-brand">— ${c.boxes.length > 1 ? 'each ' : ''}${esc(boxShareText(c.boxes[0]))}</span></div>
                     <ul class="mt-1 text-slate-400 leading-relaxed">${c.items.map(p => `<li><b class="text-slate-300">${smallWeight(p.grams)}</b> ${esc(p.food.name)}</li>`).join('')}</ul>
                     ${c.extras.length ? `<div class="text-slate-400 leading-relaxed mt-1 pt-1 border-t border-slate-700/50"><span class="text-amber-300">➕ On the side, added on the day:</span>
@@ -123,70 +131,8 @@ function prepMealsHtml(preps, boxes) {
   }).join('');
 }
 
-function cookingCard() {
-  const sessions = cookingSessions();
-  if (!sessions.length) return '';
-  const line = l => {
-    const factor = cookedFactorOf(l.food);
-    const cooked = l.group !== 'none' && l.group !== 'pantry' && factor !== 1 ? ` <span class="text-slate-400">(≈ ${fmtWeight(l.grams * factor)} cooked)</span>` : '';
-    return `<li>${l.verb ? `${l.verb} ` : ''}<b>${fmtWeight(l.grams)}</b> ${esc(l.food.name)}${cooked}</li>`;
-  };
-  return `
-    <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md space-y-3">
-      <h2 class="text-lg font-bold text-slate-100">👩‍🍳 Cooking plan</h2>
-      <p class="text-xs text-slate-400">What to cook in each session, added up across meals. Weights are raw.</p>
-      ${sessions.map(session => `
-        <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700/50 space-y-2">
-          <h3 class="font-bold text-slate-100">${session.title}</h3>
-          ${PREP_GROUPS.map(([group, label]) => {
-            const lines = Object.values(session.lines).filter(l => l.group === group).sort((a, b) => b.grams - a.grams);
-            return lines.length ? `<div><p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">${label}</p><ul class="text-sm text-slate-200 list-disc pl-5">${lines.map(line).join('')}</ul></div>` : '';
-          }).join('')}
-          ${session.splits.length ? `<div><p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">📦 Then portion out</p><ul class="text-sm text-slate-200 list-disc pl-5">
-            ${session.splits.map(s => `<li><b>${esc(s.meal.name)}</b>: ${esc(boxPlacesText(s.boxes))}</li>`).join('')}</ul></div>` : ''}
-        </div>`).join('')}
-    </div>`;
-}
-
-// Just today's meals (one block per person)
-function todayCard() {
-  const d = todayIndex();
-  // Today falls after a short plan: say when the next one starts instead
-  if (d < 0) return `
-    <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md">
-      <h2 class="text-lg font-bold text-slate-100">📍 Today</h2>
-      <p class="text-sm text-slate-400">Not part of this plan — the next ${plural(DAYS.length, 'day')} start ${esc(planDate(0))}, with prep on ${esc(planDate(-1))}.</p>
-    </div>`;
-  const { boxes } = storagePlan();
-  const person = () => {
-    const day = state.plan[d], target = state.daily.cals;
-    const rows = dayPortions(day), dt = dayTotals(day, d), boxAt = boxesBySlot(boxes);
-    const kcal = rows.length ? `<span class="text-sm font-bold ${statusColor(dt.cals, target)}">${statusMark(dt.cals, target)}${fmt(dt.cals)}${target ? ` / ${fmt(target)}` : ''} kcal · ${fmt(dt.protein)}g protein</span>` : '';
-    const list = rows.length ? `<ul class="divide-y divide-slate-700/60">${rows.map(({ key, label, meal: m, size, flex }) => {
-      const t = slotTotals(m, size, flex);
-      return `<li class="flex items-center justify-between gap-3 py-2">
-        <span class="min-w-0"><span class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">${label}</span><b class="text-slate-100">${esc(m.name)}</b>${size !== 1 ? ` <span class="text-xs text-slate-400">· ${plural(size, 'portion')}</span>` : ''}${portionItemsHtml(m, size, flex, boxAt.get(`${d}|${key}`))}</span>
-        <span class="text-sm text-slate-300 shrink-0 text-right">${fmt(t.cals)} kcal<br><span class="text-xs text-slate-400">${fmt(t.protein)}g protein</span></span>
-      </li>`;
-    }).join('')}</ul>` : '<p class="text-sm text-slate-400">Nothing planned for today yet.</p>';
-    return { kcal, list };
-  };
-  const blocks = everyone().map(i => withPerson(i, () => ({ name: personName(i), ...person() })));
-  return `
-    <div class="bg-gradient-to-r from-emerald-950/50 to-slate-800 p-5 rounded-xl border border-emerald-800/50 shadow-md space-y-3">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-lg font-bold text-slate-100">📍 Today · ${DAYS[d]}</h2>
-        ${twoPeople() ? '' : blocks[0].kcal}
-      </div>
-      ${twoPeople()
-        ? blocks.map(b => `<div class="pt-2 border-t border-slate-700/60"><div class="flex flex-wrap items-baseline justify-between gap-2"><b class="text-brand">👤 ${esc(b.name)}</b>${b.kcal}</div>${b.list}</div>`).join('')
-        : blocks[0].list}
-      ${thawHtml(boxes, d)}
-      ${remindersHtml(eveningReminders(boxes, { thaw: false })[d])}
-    </div>`;
-}
-
-function costCard() {
+// What the week costs: a section inside the Boxes & storage card
+function costHtml() {
   const shop = shopCost();
   const supp = suppWeekCost();
   if (!shop.priced && !supp.priced) return '';
@@ -205,8 +151,8 @@ function costCard() {
       ${note ? `<span class="block text-[11px] text-slate-400">${note}</span>` : ''}
     </div>`;
   return `
-    <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md space-y-3">
-      <h2 class="text-lg font-bold text-slate-100">💷 Cost</h2>
+    <div class="space-y-2 pt-3 border-t border-slate-700/60">
+      <h3 class="text-sm font-bold text-brand">💷 Cost</h3>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         ${shop.priced ? `
         ${cell('This shop', money(shop.total), 'whole packs')}
@@ -256,15 +202,15 @@ function atHomeNote() {
 function personDayHtml(d, boxes) {
   const day = state.plan[d], dt = dayTotals(day, d), boxAt = boxesBySlot(boxes);
   const row = (label, m, size = 1, flex = {}, box = null, extra = '') => `
-    <div>
-      <span class="text-slate-400">${label}:</span> ${m ? `${esc(m.name)}${size !== 1 ? ` <span class="text-slate-400">(${plural(size, 'portion')})</span>` : ''} <span class="text-xs text-slate-400">· ${fmt(slotTotals(m, size, flex).cals)} kcal</span>${portionItemsHtml(m, size, flex, box)}` : '<span class="text-slate-500">—</span>'}${extra}
+    <div class="${m ? 'bg-slate-950/50 border border-slate-700/50 rounded-lg px-3 py-2' : 'px-3'}">
+      <span class="${m ? 'text-lg font-bold text-brand' : 'text-slate-400'}">${label}:</span> ${m ? `<b class="text-lg text-slate-100">${esc(m.name)}</b>${size !== 1 ? ` <span class="text-slate-400">(${plural(size, 'portion')})</span>` : ''} <span class="text-xs text-slate-400">· ${fmt(slotTotals(m, size, flex).cals)} kcal</span>${portionItemsHtml(m, size, flex, box)}` : '<span class="text-slate-500">—</span>'}${extra}
     </div>`;
   const kcal = `<span class="text-sm font-semibold ${statusColor(dt.cals, state.daily.cals)}">${statusMark(dt.cals, state.daily.cals)}${fmt(dt.cals)} kcal <span class="font-normal text-slate-400">· ${macroLine(dt)}</span></span>`;
   return `
     <div class="flex flex-wrap justify-between gap-x-2 ${twoPeople() ? 'mt-2 pt-2 border-t border-slate-700/60' : ''}">${twoPeople() ? `<b class="text-brand">👤 ${esc(personName(state.person))}</b>` : `<b>${DAYS[d]}</b>`}${kcal}</div>
-    <div class="text-sm text-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 mt-1">
+    <div class="text-sm text-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
       ${mainSlots().map(([slot, label]) => row(label, mealById(day[slot]), sizeOf(day, slot), flexOf(day, slot), boxAt.get(`${d}|${slot}`), suppLine(suppsOn(d).filter(x => x.timing === slot)))).join('')}
-      ${day.snacks.map((id, i) => [mealById(id), i]).filter(([m]) => m).map(([m, i]) => row('Snack', m, 1, {}, boxAt.get(`${d}|snack${i}`))).join('') || row('Snacks', null)}
+      ${day.snacks.map((id, i) => [mealById(id), i]).filter(([m]) => m).map(([m, i]) => row('Snack', m, sizeOf(day, snackKey(i)), flexOf(day, snackKey(i)), boxAt.get(`${d}|${snackKey(i)}`))).join('') || row('Snacks', null)}
       ${otherSuppRows(d)}
     </div>`;
 }
@@ -272,22 +218,19 @@ function personDayHtml(d, boxes) {
 // The Ready tab shows one card at a time, picked from a row of pills above them (or every card, with "All").
 // Cards are built as before; this keys each top-level card in #summary-content by its heading and adds the pills.
 // The pill you pick is remembered in this browser (readyPane). Printing shows every card (styles.css).
-const READY_PILLS = {
-  today: '📍 Today', weekataglance: '📊 Week', micro: '🥗 Micros', shoppinglist: '🛒 Shopping', cost: '💷 Cost',
-  boxesstorage: '📦 Boxes', cookingplan: '👩‍🍳 Cooking', mealssnacks: '🍽️ Meals', daybyday: '📅 Day by day'
-};
-// "📍 Today · Tuesday" → today, "Sam's week at a glance" → weekataglance, "📅 Day by day — what to eat" → daybyday
+const READY_PILLS = { micro: '🥗 Micros', shoppinglist: '🛒 Shopping', boxesstorage: '📦 Boxes', daybyday: '📅 Day by day' };
+// "📅 Day by day — what to eat" → daybyday
 const readyKey = card => {
   if (card.id === 'micro-card') return 'micro';
   const h2 = card.querySelector('h2');
-  return h2 ? h2.textContent.split(/[·—]/)[0].replace(/^(.*?'s|your) /i, '').replace(/[^a-z]/gi, '').toLowerCase().slice(0, 24) : '';
+  return h2 ? h2.textContent.split(/[·—]/)[0].replace(/[^a-z]/gi, '').toLowerCase().slice(0, 24) : '';
 };
 function readyPanes() {
   const box = $('summary-content');
   const cards = [...box.children].filter(c => (c.dataset.pane = readyKey(c)));
   if (!cards.length) return;
   const keys = cards.map(c => c.dataset.pane);
-  if (readyPane !== 'all' && !keys.includes(readyPane)) readyPane = keys[0];
+  if (readyPane !== 'all' && !keys.includes(readyPane)) readyPane = 'shoppinglist'; // e.g. a card that no longer exists, remembered from before
   const pill = (key, label) => `<button type="button" role="tab" data-action="ready-pane" data-value="${key}"
     class="ready-pill shrink-0 px-3 py-1.5 rounded-full border text-sm font-semibold whitespace-nowrap transition-colors">${label}</button>`;
   const micro = $('micro-card');
@@ -321,34 +264,13 @@ function renderCopyMeals() {
 
 function renderSummary() {
   renderCopyMeals();
-  const wt = weekly(), pt = planTotals();
   const { main, topUp } = shopLists();
   const { boxes } = storagePlan();
   const evenings = eveningReminders(boxes, { thaw: false }); // freezer moves get tick boxes instead (thawHtml)
-  const counts = mealCounts();
-  const usedMeals = state.meals.filter(m => counts[m.id]);
   const card = 'bg-slate-800 p-5 rounded-xl border border-slate-700 shadow-md space-y-3';
   const used = plannedGrams();
 
   $('summary-content').innerHTML = `
-    ${todayCard()}
-
-    <div class="${card}">
-      <h2 class="text-lg font-bold text-slate-100">${twoPeople() ? `${esc(personName(state.person))}'s week at a glance` : 'Your week at a glance'}</h2>
-      ${twoPeople() ? '<p class="no-print text-xs text-slate-400">This card and the micronutrients below are for the person picked in 👥 Viewing. The shopping list, boxes and cooking plan cover both of you.</p>' : ''}
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs sm:text-sm text-right whitespace-nowrap">
-          <thead class="text-[11px] uppercase tracking-wider text-slate-400">
-            <tr><th class="text-left font-semibold py-1"></th>${MACROS.map(([k, , label]) => `<th class="font-semibold py-1 pl-2"><span class="sm:hidden">${{ cals: 'kcal', protein: 'Prot', carbs: 'Carb', fat: 'Fat' }[k]}</span><span class="hidden sm:inline">${label}</span></th>`).join('')}</tr>
-          </thead>
-          <tbody class="divide-y divide-slate-700/60">
-            <tr><td class="text-left py-1.5 text-slate-400">Target</td>${MACROS.map(([k, s]) => `<td class="font-bold">${fmt(wt[k])}${s === 'g' ? 'g' : ''}</td>`).join('')}</tr>
-            <tr><td class="text-left py-1.5 text-slate-400">Meal plan</td>${MACROS.map(([k, s]) => `<td class="font-bold ${statusColor(pt[k], wt[k])}">${statusMark(pt[k], wt[k])}${fmt(pt[k])}${s === 'g' ? 'g' : ''}</td>`).join('')}</tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
     ${microCard()}
 
     <div class="${card}">
@@ -365,36 +287,11 @@ function renderSummary() {
       ${suppShopHtml()}
     </div>
 
-    ${costCard()}
-
     ${storageCard()}
-
-    ${cookingCard()}
-
-    <div class="${card}">
-      <h2 class="text-lg font-bold text-slate-100">🍽️ Meals & snacks</h2>
-      ${usedMeals.length ? Object.entries(MEAL_TYPES).map(([type, label]) => {
-        const meals = usedMeals.filter(m => m.type === type);
-        if (!meals.length) return '';
-        return `<div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">${label}${type === 'snack' ? 's' : ''}</h3>
-          <ul class="space-y-2">${meals.map(m => {
-            const pt = portionTotals(m);
-            const s = servingsOf(m);
-            return `<li class="bg-slate-900/60 p-3 rounded-lg border border-slate-700/50">
-              <div class="flex justify-between gap-2"><b>${esc(m.name)}</b><span class="text-sm text-slate-400 shrink-0">${plural(counts[m.id], 'portion')} · ${fmt(pt.cals)} kcal each</span></div>
-              <div class="text-xs text-slate-400">Per portion: ${macroLine(pt)}${portionCost(m) != null ? ` · ≈ ${money(portionCost(m))}` : ''}</div>
-              ${s > 1 ? `<div class="text-xs text-slate-400">Batch makes ${plural(s, 'portion')} — this week needs ${plural(counts[m.id] / s, 'batch', 'batches')}</div>` : ''}
-              <div class="text-sm text-slate-300 mt-1">${s > 1 ? '<span class="text-slate-400">Whole batch:</span> ' : ''}${m.items.map(ingredientText).filter(Boolean).join(' · ')}</div>
-            </li>`;
-          }).join('')}</ul>
-        </div>`;
-      }).join('') : emptyNote('Plan your week in step 4 to see your meals here.')}
-    </div>
 
     <div class="${card}">
       <h2 class="text-lg font-bold text-slate-100">📅 Day by day — what to eat</h2>
-      <p class="text-xs text-slate-400">${twoPeople() ? 'Same meals for both of you, each with your own portions. ' : ''}Fresh meals list what to weigh out. Batch meals are one pre-portioned box each. 🌙 marks what to do that evening — tick off each 🧊 freezer → fridge move once it's done.</p>
+      <p class="text-xs text-slate-400">${twoPeople() ? 'Same meals for both of you, each with your own portions. ' : ''}Fresh meals list what to weigh out. Batch meals are one pre-portioned box each, with what's in it listed underneath (raw weights); + is what you add on the day. 🌙 marks what to do that evening — tick off each 🧊 freezer → fridge move once it's done.</p>
       ${noThawNote(boxes)}
       <div class="space-y-2">
         ${DAYS.map((_, d) => `<div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700/50">

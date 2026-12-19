@@ -49,9 +49,10 @@ function swapOutDislikes() {
         touched = true;
       });
       for (let s = cur.snacks.length - 1; s >= 0; s--) {
-        if (eats(i, mealById(cur.snacks[s]))) continue;
+        if (isSnackLocked(cur, s) || eats(i, mealById(cur.snacks[s]))) continue;
+        delete state.snackShare[`${d}|snacks`]; // 👥 Same snacks become their own, as a main does
         const best = bestFor(cur, d, 'snack', s);
-        if (best) cur = best.day; else { cur = cloneDay(cur); cur.snacks.splice(s, 1); }
+        if (best) cur = best.day; else { cur = cloneDay(cur); removeSnack(cur, s); }
         changed++;
         touched = true;
       }

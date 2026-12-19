@@ -17,20 +17,20 @@ document.addEventListener('click', e => {
 
 // Delete-type buttons carry data-confirm="Click again to …": the first click arms the button (it turns red and
 // shows that text) and returns false; a second click within 4 seconds returns true and the action runs.
+function disarm(el) {
+  clearTimeout(el.confirmTimer);
+  if (!el.dataset.armed) return;
+  delete el.dataset.armed;
+  el.classList.remove('armed');
+  el.innerHTML = el.confirmLabel;
+}
 function confirmClick(el) {
-  const disarm = () => {
-    clearTimeout(el.confirmTimer);
-    if (!el.dataset.armed) return;
-    delete el.dataset.armed;
-    el.classList.remove('armed');
-    el.innerHTML = el.confirmLabel;
-  };
-  if (el.dataset.armed) { disarm(); return true; }
+  if (el.dataset.armed) { disarm(el); return true; }
   el.dataset.armed = '1';
   el.confirmLabel = el.innerHTML;
   el.textContent = el.dataset.confirm;
   el.classList.add('armed');
-  el.confirmTimer = setTimeout(disarm, 4000);
+  el.confirmTimer = setTimeout(() => disarm(el), 4000);
   return false;
 }
 
@@ -79,7 +79,6 @@ document.addEventListener('input', e => {
   recordHistory(`stock-${f.id}`);
   save();
   renderHistory();
-  renderStatus();
   updateStockRow(f.id);
 });
 
