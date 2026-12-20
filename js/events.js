@@ -203,11 +203,14 @@ $('food-form').addEventListener('submit', e => {
 $('food-modal').addEventListener('close', () => { editingFoodId = null; });
 $('supp-modal').addEventListener('close', () => { editingSuppId = null; });
 $('supp-form').addEventListener('submit', e => { e.preventDefault(); saveSupplement(); });
-// <details> on re-rendered panels: remember whether the micronutrient card is open (toggle doesn't bubble, so capture)
+// <details> on re-rendered panels: remember which are open (toggle doesn't bubble, so capture)
 let printOpening = false; // while printing, every card is opened; that isn't the person folding or unfolding
 document.addEventListener('toggle', e => {
   if (printOpening) return;
   if (e.target.id === 'micro-card') microCardOpen = e.target.open;
+  const key = e.target.dataset.boxMeal;
+  // A redraw drops the old element, whose late toggle event must not count
+  if (key && e.target.isConnected) openBoxMeals[e.target.open ? 'add' : 'delete'](key);
 }, true);
 
 // Day by day, two people: swipe sideways to the other person's page. A mostly up-and-down drag is just scrolling.

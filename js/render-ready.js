@@ -93,25 +93,34 @@ function prepMealsHtml(preps, boxes) {
     return `
       <div class="space-y-2 pt-1">
         <h3 class="text-sm font-bold text-brand">🗓️ ${esc(prepTitle(i, preps))}</h3>
-        <div class="grid lg:grid-cols-2 gap-2">
+        <div class="space-y-2">
           ${mine.map(g => {
             const portions = g.boxes.reduce((n, b) => n + b.size, 0);
             const items = batchIngredients(g);
+            // Where the boxes go stays visible while the meal is folded, so a box that won't keep is never hidden
+            const places = ['fridge', 'freezer', 'over'].map(p => [p, g.boxes.filter(b => b.place === p).length]).filter(([, n]) => n);
             return `
-            <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700/50 space-y-1.5">
-              <div class="flex items-start justify-between gap-2">
-                <b class="text-slate-100">${esc(g.meal.name)}</b>
-                <span class="chip shrink-0">${g.meal.prepAhead ? '🍱 ' : ''}${plural(+portions.toFixed(2), 'portion')}</span>
-              </div>
+            <details class="box-meal bg-slate-900/60 rounded-lg border border-slate-700/50" data-box-meal="${esc(dishKey(g))}" ${openBoxMeals.has(dishKey(g)) ? 'open' : ''}>
+              <summary>
+                <span class="fold-arrow text-slate-400" aria-hidden="true">▸</span>
+                <b class="flex-1 min-w-0 text-slate-100">${esc(g.meal.name)}</b>
+                <span class="box-meal-chips">
+                  <span class="chip">${g.meal.prepAhead ? '🍱 ' : ''}${plural(+portions.toFixed(2), 'portion')}</span>
+                  ${places.map(([p, n]) => `<span class="chip ${PLACE_CHIPS[p]}">${n} × ${p === 'over' ? "⚠ won't keep" : STORAGE_PLACES[p]}</span>`).join('')}
+                </span>
+              </summary>
+              <div class="px-3 pb-3 space-y-1.5">
+              <div class="box-cols">
               ${items.length ? `<ul class="ing-list text-sm">${items.map(p => {
                 const cooked = cookedNote(p.food, p.grams);
                 return `<li>${ingPill(fmtWeight(p.grams), p.food, cooked ? ` <span class="text-slate-400">(${cooked})</span>` : '')}</li>`;
               }).join('')}</ul>` : ''}
               ${methodHtml(g.meal)}
+              </div>
               <div class="space-y-1.5 pt-1">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">📦 In each box</p>
                 ${g.boxes.length > 1 ? '<p class="text-[11px] text-slate-400">Weigh the whole batch once it\'s cooked and type it in the calculator below. Leave out anything added on the day.</p>' : ''}
-                ${boxContents(g).map(c => `
+                <div class="box-cols">${boxContents(g).map(c => `
                   <div class="text-xs bg-slate-950/50 border border-slate-700/50 rounded-md px-2.5 py-1.5">
                     <div class="font-semibold text-slate-200 flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">${c.boxes.length > 1 ? `${c.boxes.length} boxes: ` : ''}${c.boxes.map(b => boxWhereHtml(b, g.boxes)).join('')}
                       <span class="font-normal text-brand">— ${c.boxes.length > 1 ? 'each ' : ''}${esc(boxShareText(c.boxes[0]))}</span></div>
@@ -121,10 +130,11 @@ function prepMealsHtml(preps, boxes) {
                       const cooked = cookedNote(p.food, p.grams);
                       return `<li>${ingPill(smallWeight(p.grams), p.food, cooked ? ` (${cooked})` : '')}</li>`;
                     }).join('')}</ul></div>` : ''}
-                  </div>`).join('')}
+                  </div>`).join('')}</div>
               </div>
               ${g.boxes.length > 1 ? dishHtml(g) : ''}
-            </div>`;
+              </div>
+            </details>`;
           }).join('')}
         </div>
       </div>`;

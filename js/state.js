@@ -85,6 +85,7 @@ let readyPane = (() => { try { return localStorage.getItem('ready_pane') || 'sho
 let dayBoth = (() => { try { return localStorage.getItem('day_both') === '1'; } catch (e) { return false; } })();
 let microCardOpen = false; // view-only: the Ready tab's micronutrient card stays open across re-renders
 let microView = 'avg'; // view-only: the micronutrient card shows the daily average ('avg') or the week total ('week')
+const openBoxMeals = new Set(); // view-only: meals unfolded on the Boxes & storage card ('<session>|<mealId>'), kept across re-renders
 const openMicroDays = new Set(); // Week tab days showing their 🥗 nutrients
 
 // Undo/redo history: a snapshot of state after each commit (the open tab isn't part of it)
