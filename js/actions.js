@@ -416,14 +416,8 @@ const actions = {
     renderShareBanner();
   },
   'load-share': () => {
-    applyState(incomingShare.state);
-    Object.assign(state, { tab: 'summary', viewDay: Math.max(0, todayIndex()) });
-    incomingShare = null;
-    draft = emptyDraft();
-    fillInputs();
-    renderShareBanner();
-    commit();
-    toast('Shared plan loaded', { undoable: true });
+    loadShared();
+    toast('Shared copy opened', { undoable: true });
   },
   'add-share': () => {
     // A shared shopping list adds its foods to the pantry library (amounts come from your own plan)
