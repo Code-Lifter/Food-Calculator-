@@ -468,6 +468,12 @@
                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-brand placeholder-slate-500" />
             </div>
             <select
+              id="season-region"
+              data-action="set-region"
+              aria-label="Where you live, for fruit and veg seasons"
+              title="Where you live, for fruit and veg seasons"
+              class="min-w-0 max-w-full text-sm bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-slate-200 focus:outline-none focus:border-brand"></select>
+            <select
               id="currency"
               data-action="set-currency"
               aria-label="Currency for prices"
@@ -478,6 +484,7 @@
             </select>
           </div>
           <p id="pantry-count" class="text-xs text-slate-400"></p>
+          <p id="season-note" class="text-xs text-slate-400"></p>
           <div id="basket-list" class="space-y-2"></div>
         </div>
         <div class="flex gap-2">
@@ -1754,6 +1761,7 @@
     <script src="js/micros.js"></script>
     <script src="js/rules.js"></script>
     <script src="js/shopping.js"></script>
+    <script src="js/seasons.js"></script>
     <script src="js/render-core.js"></script>
     <script src="js/picker.js"></script>
     <script src="js/render-pantry.js"></script>

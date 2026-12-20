@@ -105,7 +105,7 @@ function prepMealsHtml(preps, boxes) {
               </div>
               ${items.length ? `<ul class="ing-list text-sm">${items.map(p => {
                 const cooked = cookedNote(p.food, p.grams);
-                return `<li>${ingPill(fmtWeight(p.grams), p.food.name, cooked ? ` <span class="text-slate-400">(${cooked})</span>` : '')}</li>`;
+                return `<li>${ingPill(fmtWeight(p.grams), p.food, cooked ? ` <span class="text-slate-400">(${cooked})</span>` : '')}</li>`;
               }).join('')}</ul>` : ''}
               ${methodHtml(g.meal)}
               <div class="space-y-1.5 pt-1">
@@ -115,11 +115,11 @@ function prepMealsHtml(preps, boxes) {
                   <div class="text-xs bg-slate-950/50 border border-slate-700/50 rounded-md px-2.5 py-1.5">
                     <div class="font-semibold text-slate-200 flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">${c.boxes.length > 1 ? `${c.boxes.length} boxes: ` : ''}${c.boxes.map(b => boxWhereHtml(b, g.boxes)).join('')}
                       <span class="font-normal text-brand">— ${c.boxes.length > 1 ? 'each ' : ''}${esc(boxShareText(c.boxes[0]))}</span></div>
-                    <ul class="ing-list mt-1.5">${c.items.map(p => `<li>${ingPill(smallWeight(p.grams), p.food.name)}</li>`).join('')}</ul>
+                    <ul class="ing-list mt-1.5">${c.items.map(p => `<li>${ingPill(smallWeight(p.grams), p.food)}</li>`).join('')}</ul>
                     ${c.extras.length ? `<div class="text-slate-400 leading-relaxed mt-1 pt-1 border-t border-slate-700/50"><span class="text-amber-300">➕ On the side, added on the day:</span>
                       <ul class="ing-list mt-1">${c.extras.map(p => {
                       const cooked = cookedNote(p.food, p.grams);
-                      return `<li>${ingPill(smallWeight(p.grams), p.food.name, cooked ? ` (${cooked})` : '')}</li>`;
+                      return `<li>${ingPill(smallWeight(p.grams), p.food, cooked ? ` (${cooked})` : '')}</li>`;
                     }).join('')}</ul></div>` : ''}
                   </div>`).join('')}
               </div>
@@ -182,7 +182,7 @@ function shopListHtml(foods, suffix, used) {
           <li class="flex items-center gap-3 py-2">
             <input type="checkbox" data-action="toggle-check" data-id="${key}" ${state.checked[key] ? 'checked' : ''} class="w-5 h-5 accent-emerald-400 shrink-0" aria-label="Got ${esc(f.name)}">
             <span class="flex-1 ${state.checked[key] ? 'line-through text-slate-400' : 'text-slate-100'}">
-              <b>${esc(f.name)}</b> — ${b.text ? `<b>${b.text}</b> <span class="text-xs text-slate-400">(${fmt(f.grams)}g)</span>` : `${fmt(f.grams)}g`}${f.have > 0 ? ` <span class="text-xs text-sky-300">· 🏠 ${countUnit(f) ? plural(Math.round(f.have / countUnit(f).grams * 10) / 10, countUnit(f).word) : fmtWeight(f.have)} at home</span>` : ''}
+              <b>${esc(f.name)}</b> — ${b.text ? `<b>${b.text}</b> <span class="text-xs text-slate-400">(${fmt(f.grams)}g)</span>` : `${fmt(f.grams)}g`}${f.have > 0 ? ` <span class="text-xs text-sky-300">· 🏠 ${countUnit(f) ? plural(Math.round(f.have / countUnit(f).grams * 10) / 10, countUnit(f).word) : fmtWeight(f.have)} at home</span>` : ''} ${seasonPill(f)}
             </span>
             <span class="text-xs text-slate-400 shrink-0 text-right">${b.cost != null ? `${money(b.cost)}<br>` : ''}${fmt(f.cals * f.grams / 100)} kcal</span>
           </li>`;

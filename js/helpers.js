@@ -274,8 +274,8 @@ const rangeOf = i => {
 const clampRange = (i, g) => { const [lo, hi] = rangeOf(i); return Math.min(hi, Math.max(lo, g)); };
 
 // An ingredient as a pill, "300g | Frozen mixed vegetables". `weight` is ready-made text; `extra` is HTML after the
-// name (↕, cooked weight). Put them in a .ing-list: one per line, or side by side with .ing-wrap
-const ingPill = (weight, name, extra = '') => `<span class="ing"><b>${weight}</b><span>${esc(name)}${extra}</span></span>`;
+// name (↕, cooked weight); fresh fruit and veg also say whether they're in season (seasons.js). Put them in a .ing-list: one per line, or side by side with .ing-wrap
+const ingPill = (weight, food, extra = '') => `<span class="ing"><b>${weight}</b><span>${esc(food.name)}${extra}${seasonPill(food, 'ing-season')}</span></span>`;
 
 function ingredientPill(i) {
   const f = itemFood(i);
@@ -285,7 +285,7 @@ function ingredientPill(i) {
     ? `${fmt(shownGrams(f, rangeOf(i)[0]))}–${fmt(shownGrams(f, rangeOf(i)[1]))}g`
     : gramsText(f, i.grams);
   const tag = mode === 'ratio' ? '' : ` <span class="text-slate-500">${ITEM_MODES[mode].icon}${mode === 'fixed' ? ' each' : ''}</span>`;
-  return ingPill(amount, f.name, `${tag}${!i.foodId || foodById(i.foodId) ? '' : ' <span class="text-amber-400">(not in pantry)</span>'}`);
+  return ingPill(amount, f, `${tag}${!i.foodId || foodById(i.foodId) ? '' : ' <span class="text-amber-400">(not in pantry)</span>'}`);
 }
 
 function totalsOf(items) {

@@ -48,7 +48,7 @@ function renderStock() {
           return `
           <li class="py-2.5 grid grid-cols-1 sm:grid-cols-[1fr_auto_12rem] items-center gap-x-4 gap-y-1.5">
             <div class="min-w-0">
-              <b class="text-slate-100">${esc(f.name)}</b>
+              <b class="text-slate-100">${esc(f.name)}</b> ${seasonPill(f)}
               <span class="block text-xs text-slate-400">Week needs ${fmtWeight(f.grams)}${unitHint(f, f.grams) ? ` (${unitHint(f, f.grams)})` : ''}</span>
             </div>
             <div class="flex items-center gap-1.5">
@@ -124,7 +124,7 @@ function renderUseUp() {
           const have = haveOf(f), u = countUnit(f);
           return `
           <li class="py-2 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_14rem] items-center gap-x-3 gap-y-1">
-            <b class="text-slate-100 min-w-0 truncate">${esc(f.name)}</b>
+            <div class="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1"><b class="text-slate-100 min-w-0 max-w-full truncate">${esc(f.name)}</b>${seasonPill(f)}</div>
             <div class="flex items-center gap-1.5">
               <input type="number" min="0" step="${u ? 'any' : 1}" inputmode="decimal" value="${u ? Math.round(have / u.grams * 10) / 10 : have}" data-stock="${f.id}"${u ? ` data-unit-grams="${u.grams}"` : ''}
                 aria-label="${esc(f.name)} at home" class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-sm text-slate-100 focus:outline-none focus:border-brand">
@@ -142,7 +142,7 @@ function renderUseUp() {
     input: $('use-up-search'),
     list: $('use-up-results'),
     showAllOnEmpty: true,
-    items: () => state.foods.filter(isPerishable).map(f => ({ name: f.name, cals: f.cals, tag: haveOf(f) ? 'at home' : '', value: f.id })),
+    items: () => state.foods.filter(isPerishable).map(f => ({ name: f.name, cals: f.cals, tag: haveOf(f) ? 'at home' : '', pill: seasonPill(f), value: f.id })),
     emptyText: 'No fresh foods match.',
     onPick: ({ value }) => {
       useUpPicked = value;

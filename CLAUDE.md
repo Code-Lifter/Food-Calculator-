@@ -6,7 +6,7 @@ Open `index.html` in a browser to run the app. It works straight from disk (`fil
 index.html          page markup: tabs, panels, dialogs; loads everything below
 css/styles.css      the few non-Tailwind styles (number inputs, print, box labels)
 js/tailwind-config.js
-js/*.js             the app, split by job (34 files, see "Code map")
+js/*.js             the app, split by job (38 files, see "Code map")
 ```
 
 ## Stack
@@ -37,6 +37,7 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 | `micros.js` | micronutrient totals, day/week averages, `microTargets`, `ulWarnings` |
 | `rules.js` | food tags, weekly rules, `solveWeek`/`planWithRules` |
 | `shopping.js` | `meta`, packs/prices, raw↔cooked, status colours, `plural`, `emptyNote` |
+| `seasons.js` | 🌱 In season / Not in season / 🌍 Imported pills on fresh produce wherever it's listed (pantry, shopping list, At home, food search lists, the meal builder, and every `ingPill`, which takes the food itself), plus `mealSeasonChip` on meal cards and in the meal picker. Copied text leaves them out: `SEASONS` (name match → months per region; first match wins, so narrow names go first), `seasonOf`, `seasonPill`, `renderSeasons`. The place is `seasonRegion`, per browser in `localStorage['season_region']` (guessed from the time zone), not in state, undo or share links |
 | `render-core.js` | tabs, step 1 render, prep-style switch |
 | `picker.js` | `searchPicker` (type-to-filter food/meal picker) |
 | `render-pantry.js` | step 2: `renderShopping`, `foodMicrosHtml` |
@@ -100,7 +101,7 @@ The internal id `shopping` was kept when the tab was renamed to "Single Food Pan
 - **Delete needs two clicks.** Put `data-confirm="Click again to delete"` on any `data-action` button: the click handler in `events.js` (`confirmClick`) arms it on the first click (red, shows that text, 4 s) and only runs the action on the second. Used by delete meal / supplement / unused food, remove snack (its ✕ and the picker's button), Clear week and Clear at-home. A food that meals use shows its "used by" warning instead; Erase everything has its own older version.
 - Edit and Delete are always `.btn-edit` (✏️) and `.btn-del` (🗑), bottom-right in a `.card-foot`.
 - The Week tab puts each section of its top card, and each meal / snacks / tools row in a day, in a `.week-box`.
-- An ingredient with its weight is always `ingPill(weight, name, extra)` (`.ing`, "300g | Name") inside a `.ing-list` (add `.ing-wrap` for side by side). Copied text stays plain.
+- An ingredient with its weight is always `ingPill(weight, food, extra)` (`.ing`, "300g | Name") inside a `.ing-list` (add `.ing-wrap` for side by side). Copied text stays plain.
 - Food and meal cards share `.macro-tiles` (kcal / protein / carbs / fat), `.chip` (+ `chip-brand`, `chip-sky`, `chip-muted`) for facts, and `details.micro-fold` for anything folded away (a food's vitamins and minerals, the Week tab's how-it-works text).
 
 ## Ready tab folding and labels

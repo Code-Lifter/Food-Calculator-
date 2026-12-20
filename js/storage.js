@@ -28,10 +28,10 @@ const portionItemsHtml = (meal, size, flex, box = null) => {
   const inBox = boxWeight ? boxContents({ meal, boxes: [{ size, flex }] })[0].items : [];
   const parts = [
     ...(boxWeight ? [`📦 One box${box && box.share != null ? `: <b class="text-slate-300">${boxShareText(box)}</b>` : ' from the batch'}${where}
-      <ul class="ing-list pl-5 mt-1">${inBox.map(p => `<li>${ingPill(smallWeight(p.grams), p.food.name)}</li>`).join('')}</ul>`] : []),
+      <ul class="ing-list pl-5 mt-1">${inBox.map(p => `<li>${ingPill(smallWeight(p.grams), p.food)}</li>`).join('')}</ul>`] : []),
     // The + sits in the box list's indent, so these pills line up with the ones above
     ...extras.map(p => {
-      const pill = ingPill(`${fmt(p.raw)}g`, p.food.name, p.cooked != null ? ` · ≈${fmt(p.cooked)}g cooked` : '');
+      const pill = ingPill(`${fmt(p.raw)}g`, p.food, p.cooked != null ? ` · ≈${fmt(p.cooked)}g cooked` : '');
       return boxWeight ? `<span class="flex items-center"><span class="w-5 shrink-0">+</span>${pill}</span>` : pill;
     })
   ];

@@ -32,6 +32,7 @@ function renderEnergyUnit() {
 // Step 2: the pantry is a library of single foods (per 100 g). Nothing to buy is set here: each food's
 // weekly amount comes from the week plan, and the shopping list lives on the Ready tab.
 function renderShopping() {
+  renderSeasons();
   const total = state.foods.length;
   if (!total) {
     $('pantry-count').textContent = '';
@@ -67,7 +68,10 @@ function renderShopping() {
     return `
       <div class="bg-slate-900 border border-slate-700 rounded-lg p-3 flex flex-col gap-2 hover:border-slate-500 transition-colors">
         <div class="flex items-start justify-between gap-2">
-          <button data-action="edit-food" data-id="${f.id}" title="Edit ${esc(f.name)}" class="min-w-0 font-bold text-slate-100 text-sm truncate text-left hover:text-brand">${esc(f.name)}</button>
+          <div class="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <button data-action="edit-food" data-id="${f.id}" title="Edit ${esc(f.name)}" class="min-w-0 max-w-full font-bold text-slate-100 text-sm truncate text-left hover:text-brand">${esc(f.name)}</button>
+            ${seasonPill(f)}
+          </div>
           <span class="shrink-0">${status}</span>
         </div>
         <div class="macro-tiles" title="Per 100g">

@@ -11,7 +11,7 @@ New here? Press **📋 Examples** on step 2 to add a ready-made library of foods
 ## The six steps
 
 1. **🎯 Targets:** your stats → daily calories and macros.
-2. **🥫 Single Food Pantry:** foods from their labels (per 100 g), with optional vitamins and minerals.
+2. **🥫 Single Food Pantry:** foods from their labels (per 100 g), with optional vitamins and minerals. Pick where you live and fresh fruit and veg show whether they're in season.
 3. **🍽️ Meals:** recipes built from pantry foods (🔗 ratio / 📌 fixed / ↕ range ingredients), batch cooking and 🍱 make-ahead.
 4. **📅 Week:** a 7-day plan, auto-fill and portion fitting to hit your targets, 🎲 re-roll, and macro balance sliders (lean protein, carbs or fat up to 20% either way).
 5. **🏠 At home:** what you've already got in the house comes off the shopping list.

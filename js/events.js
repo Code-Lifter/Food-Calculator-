@@ -104,7 +104,7 @@ searchPicker({
   list: $('mb-results'),
   items: () => {
     return [
-      ...state.foods.map(f => ({ name: f.name, cals: f.cals, tag: 'Pantry', value: `food:${f.id}` }))
+      ...state.foods.map(f => ({ name: f.name, cals: f.cals, tag: 'Pantry', pill: seasonPill(f), value: `food:${f.id}` }))
     ];
   },
   emptyText: 'No matches — add a custom food in the Single Food Pantry first.',

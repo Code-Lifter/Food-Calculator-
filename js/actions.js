@@ -495,6 +495,8 @@ const actions = {
 };
 
 const changeActions = {
+  // Kept per browser, so not an undo step (seasons.js)
+  'set-region': el => setSeasonRegion(el.value),
   'set-currency': el => {
     if (CURRENCIES[el.value]) state.currency = el.value;
     commit();

@@ -61,6 +61,7 @@ function renderMealPicker() {
       !r.typed ? `<span class="chip chip-muted" title="Not ticked for ${slotLabel(slot).toLowerCase()} — it can still go here">usually ${esc(MEAL_TYPES[r.m.type] || 'a meal').toLowerCase()}</span>` : '',
       isBatchMeal(r.m) ? '<span class="chip chip-muted">🍲 batch</span>' : '',
       usesUpHome(r.m) ? '<span class="chip chip-brand" title="Uses fresh food you have at home">🥬 uses food at home</span>' : '',
+      mealSeasonChip(r.m),
       cost != null ? `<span class="chip ${budgetOn() && budgetFit(r.m) > 0 ? 'chip-muted' : ''}">💷 ${money(cost)}</span>` : '',
       r.no.length ? `<span class="chip text-rose-300" title="${esc(r.no.join(' · '))}">👎 ${esc(r.no.join(' · '))}</span>` : ''
     ].join('');

@@ -1,7 +1,7 @@
 // picker.js — The searchable food/meal picker used in the meal builder and week plan.
 
 // --- Searchable picker (foods or meals): type to filter, ↑/↓ + Enter or click to pick ---
-// items() returns [{ name, cals, tag, value }]; every typed word must appear in the name,
+// items() returns [{ name, cals, tag, pill, value }] (tag and pill are HTML, pill sits by the name); every typed word must appear in the name,
 // names starting with the query come first, otherwise items keep their given order.
 // showAllOnEmpty lists everything while the box is empty (for picking from a short-ish list)
 function searchPicker({ input, list, items, onPick, emptyText, showAllOnEmpty = false }) {
@@ -40,7 +40,7 @@ function searchPicker({ input, list, items, onPick, emptyText, showAllOnEmpty = 
     list.innerHTML = hits.length
       ? hits.map((h, n) => `
           <li id="${list.id}-opt-${n}" role="option" data-hit="${n}" class="px-3 py-2 cursor-pointer flex items-center justify-between gap-3 text-sm">
-            <span class="text-slate-100 truncate">${esc(h.name)}</span>
+            <span class="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1"><span class="min-w-0 max-w-full text-slate-100 truncate">${esc(h.name)}</span>${h.pill || ''}</span>
             <span class="text-xs text-slate-400 shrink-0">${h.tag ? `<span class="text-brand">${h.tag}</span> · ` : ''}${fmt1(Number(h.cals) || 0)} kcal</span>
           </li>`).join('')
       : `<li class="px-3 py-2 text-sm text-slate-400">${emptyText}</li>`;
