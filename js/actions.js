@@ -184,6 +184,8 @@ const actions = {
   },
   // View-only, like the day picker: not saved, not an undo step
   'ready-pane': el => showReadyPane(el.dataset.value),
+  'day-person': el => slideToPerson(Number(el.dataset.person)),
+  'day-both': () => setDayBoth(true),
   'set-micro-view': el => { microView = el.dataset.value; renderSummary(); },
   'toggle-day-micros': el => {
     const d = Number(el.dataset.day);

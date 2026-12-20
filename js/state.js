@@ -81,6 +81,8 @@ let editingFoodId = null; // the food modal edits this food in place instead of 
 let editingSuppId = null;
 // view-only: the Ready tab's pill showing (a card's key, or 'all'), remembered in this browser
 let readyPane = (() => { try { return localStorage.getItem('ready_pane') || 'shoppinglist'; } catch (e) { return 'shoppinglist'; } })();
+// view-only: Day by day shows both people together instead of a page each, remembered in this browser
+let dayBoth = (() => { try { return localStorage.getItem('day_both') === '1'; } catch (e) { return false; } })();
 let microCardOpen = false; // view-only: the Ready tab's micronutrient card stays open across re-renders
 let microView = 'avg'; // view-only: the micronutrient card shows the daily average ('avg') or the week total ('week')
 const openMicroDays = new Set(); // Week tab days showing their 🥗 nutrients

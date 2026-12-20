@@ -209,3 +209,17 @@ document.addEventListener('toggle', e => {
   if (printOpening) return;
   if (e.target.id === 'micro-card') microCardOpen = e.target.open;
 }, true);
+
+// Day by day, two people: swipe sideways to the other person's page. A mostly up-and-down drag is just scrolling.
+let daySwipe = null;
+document.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  daySwipe = e.touches.length === 1 && e.target.closest('.day-pages') ? { x: t.clientX, y: t.clientY } : null;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!daySwipe) return;
+  const dx = e.changedTouches[0].clientX - daySwipe.x, dy = e.changedTouches[0].clientY - daySwipe.y;
+  daySwipe = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) slideToPerson(state.person + (dx < 0 ? 1 : -1));
+}, { passive: true });
+document.addEventListener('touchcancel', () => { daySwipe = null; });

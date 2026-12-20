@@ -198,8 +198,8 @@ function atHomeNote() {
   return `<p class="text-xs text-slate-400 pt-2 border-t border-slate-700/60"><span class="text-sky-300 font-semibold">🏠 Already at home (${got.length}):</span> ${got.sort((a, b) => a.name.localeCompare(b.name)).map(f => esc(f.name)).join(', ')}. <button data-goto="stock" class="underline hover:text-slate-200">Change</button></p>`;
 }
 
-// Day by day: what the person being worked on eats on day d. With two people each gets a named block inside the day.
-function personDayHtml(d, boxes) {
+// Day by day: what the person being worked on eats on day d, headed by the day, or by their name when both share a day
+function personDayHtml(d, boxes, named = false) {
   const day = state.plan[d], dt = dayTotals(day, d), boxAt = boxesBySlot(boxes);
   const row = (label, m, size = 1, flex = {}, box = null, extra = '') => `
     <div class="${m ? 'bg-slate-950/50 border border-slate-700/50 rounded-lg px-3 py-2' : 'px-3'}">
@@ -207,12 +207,76 @@ function personDayHtml(d, boxes) {
     </div>`;
   const kcal = `<span class="text-sm font-semibold ${statusColor(dt.cals, state.daily.cals)}">${statusMark(dt.cals, state.daily.cals)}${fmt(dt.cals)} kcal <span class="font-normal text-slate-400">· ${macroLine(dt)}</span></span>`;
   return `
-    <div class="flex flex-wrap justify-between gap-x-2 ${twoPeople() ? 'mt-2 pt-2 border-t border-slate-700/60' : ''}">${twoPeople() ? `<b class="text-brand">👤 ${esc(personName(state.person))}</b>` : `<b>${DAYS[d]}</b>`}${kcal}</div>
+    <div class="flex flex-wrap justify-between gap-x-2 ${named ? 'mt-2 pt-2 border-t border-slate-700/60' : ''}">${named ? `<b class="text-brand">👤 ${esc(personName(state.person))}</b>` : `<b>${DAYS[d]}</b>`}${kcal}</div>
     <div class="text-sm text-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
       ${mainSlots().map(([slot, label]) => row(label, mealById(day[slot]), sizeOf(day, slot), flexOf(day, slot), boxAt.get(`${d}|${slot}`), suppLine(suppsOn(d).filter(x => x.timing === slot)))).join('')}
       ${day.snacks.map((id, i) => [mealById(id), i]).filter(([m]) => m).map(([m, i]) => row('Snack', m, sizeOf(day, snackKey(i)), flexOf(day, snackKey(i)), boxAt.get(`${d}|${snackKey(i)}`))).join('') || row('Snacks', null)}
       ${otherSuppRows(d)}
     </div>`;
+}
+
+// Every day for the people in `who`: one person's page, or both together inside each day. Freezer moves and evening jobs are the household's, so each person's page lists them
+// all, with the same tick behind both.
+function dayListHtml(who, boxes, evenings) {
+  const both = who.length > 1;
+  return `<div class="space-y-2">
+    ${DAYS.map((_, d) => `<div data-day-card="${d}" class="bg-slate-900/60 p-3 rounded-lg border border-slate-700/50">
+        ${both ? `<b>${DAYS[d]}</b>` : ''}
+        ${who.map(i => withPerson(i, () => personDayHtml(d, boxes, both))).join('')}
+        ${thawHtml(boxes, d)}
+        ${remindersHtml(evenings[d])}
+      </div>`).join('')}
+  </div>`;
+}
+// With two people, Day by day is one page each, side by side. The page showing is the person being viewed, so it
+// and the 👥 Viewing switch always agree. 👥 Both (dayBoth) lists the two together instead. The other page is inert: off screen, it shouldn't take Tab or clicks.
+function dayPagesHtml(boxes, evenings) {
+  if (!twoPeople()) return dayListHtml([state.person], boxes, evenings);
+  return `
+    <div class="day-switch no-print" role="group" aria-label="Whose days to show">
+      ${everyone().map(i => `<button type="button" data-action="day-person" data-person="${i}" aria-pressed="${!dayBoth && i === state.person}">👤 ${esc(personName(i))}</button>`).join('')}
+      <button type="button" data-action="day-both" aria-pressed="${dayBoth}">👥 Both</button>
+    </div>
+    ${dayBoth ? dayListHtml(everyone(), boxes, evenings) : `
+    <div class="day-pages">
+      <div class="day-track" style="transform: translateX(${-100 * state.person}%)">
+        ${everyone().map(i => `<section class="day-page" aria-label="${esc(personName(i))}'s days" ${i === state.person ? '' : 'inert'}>
+          <h3 class="text-base font-bold text-brand mb-2">👤 ${esc(personName(i))}</h3>
+          ${dayListHtml([i], boxes, evenings)}
+        </section>`).join('')}
+      </div>
+    </div>`}`;
+}
+// Switching person rebuilds the tab, so the new track is put back where the old one was and then slid across
+function slideToPerson(i) {
+  if (dayBoth) { setDayBoth(false, i); return; }
+  const from = state.person;
+  if (i === from || !state.people[i]) return;
+  viewPerson(i);
+  const track = document.querySelector('.day-track');
+  if (!track) return;
+  track.style.transition = 'none';
+  track.style.transform = `translateX(${-100 * from}%)`;
+  track.getBoundingClientRect(); // makes the browser take the start position before it animates
+  track.style.transition = '';
+  track.style.transform = `translateX(${-100 * i}%)`;
+  document.querySelector(`.day-switch [data-person="${i}"]`)?.focus({ preventScroll: true });
+}
+
+// To or from 👥 Both. The two layouts differ a lot in height, so the day being read is kept where it was on screen
+function setDayBoth(on, person = state.person) {
+  if (on === dayBoth) return;
+  const top = document.querySelector('.day-switch').getBoundingClientRect().bottom;
+  const cards = () => [...document.querySelectorAll('.day-page:not([inert]) [data-day-card], .day-switch + div > [data-day-card]')];
+  const reading = cards().find(c => c.getBoundingClientRect().bottom > top + 24); // not a day with only its edge left showing
+  const day = reading?.dataset.dayCard, was = reading?.getBoundingClientRect().top;
+  dayBoth = on;
+  try { localStorage.setItem('day_both', on ? '1' : '0'); } catch (e) {}
+  if (person !== state.person) viewPerson(person); else renderSummary();
+  const now = cards().find(c => c.dataset.dayCard === day);
+  // Part-way through a day, its start goes just under the names: the same spot inside it means something else now
+  if (now) window.scrollBy({ top: now.getBoundingClientRect().top - Math.max(was, top + 8), behavior: 'instant' });
+  document.querySelector('.day-switch [aria-pressed="true"]')?.focus({ preventScroll: true });
 }
 
 // The Ready tab shows one card at a time, picked from a row of pills above them (or every card, with "All").
@@ -291,16 +355,9 @@ function renderSummary() {
 
     <div class="${card}">
       <h2 class="text-lg font-bold text-slate-100">📅 Day by day — what to eat</h2>
-      <p class="text-xs text-slate-400">${twoPeople() ? 'Same meals for both of you, each with your own portions. ' : ''}Fresh meals list what to weigh out. Batch meals are one pre-portioned box each, with what's in it listed underneath (raw weights); + is what you add on the day. 🌙 marks what to do that evening — tick off each 🧊 freezer → fridge move once it's done.</p>
+      <p class="text-xs text-slate-400">${twoPeople() ? 'One page each: tap a name or swipe to switch, or 👥 Both to see them together. ' : ''}Fresh meals list what to weigh out. Batch meals are one pre-portioned box each, with what's in it listed underneath (raw weights); + is what you add on the day. 🌙 marks what to do that evening — tick off each 🧊 freezer → fridge move once it's done.</p>
       ${noThawNote(boxes)}
-      <div class="space-y-2">
-        ${DAYS.map((_, d) => `<div class="bg-slate-900/60 p-3 rounded-lg border border-slate-700/50">
-            ${twoPeople() ? `<b>${DAYS[d]}</b>` : ''}
-            ${everyone().map(i => withPerson(i, () => personDayHtml(d, boxes))).join('')}
-            ${thawHtml(boxes, d)}
-            ${remindersHtml(evenings[d])}
-          </div>`).join('')}
-      </div>
+      ${dayPagesHtml(boxes, evenings)}
     </div>`;
   readyPanes();
 }

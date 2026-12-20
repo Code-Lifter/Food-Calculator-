@@ -129,3 +129,25 @@ details.micro-fold[open] > summary .fold-arrow { transform: rotate(90deg); }
 #micro-card > summary > .fold-arrow { display: none; }
 #summary-content > [data-pane][hidden] { display: none !important; }
 @media print { #summary-content > [data-pane][hidden] { display: block !important; } }
+
+/* Ready tab, Day by day with two people: a page each, side by side (dayPagesHtml in render-ready.js) */
+.day-switch {
+  position: sticky; top: 0.5rem; z-index: 10; display: flex; gap: 0.25rem; padding: 0.25rem;
+  border-radius: 0.625rem; border: 1px solid #334155; background: #0f172a;
+}
+.day-switch > button {
+  flex: 1 1 0; min-width: 0; padding: 0.5rem 0.75rem; border-radius: 0.4rem; font-size: 0.875rem; font-weight: 700;
+  color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background-color .15s, color .15s;
+}
+.day-switch > button:hover { color: #fff; }
+.day-switch > button[aria-pressed="true"] { background: #34d399; color: #020617; }
+.day-pages { overflow: hidden; touch-action: pan-y pinch-zoom; }
+.day-track { display: flex; align-items: flex-start; transition: transform .3s ease; }
+.day-page { flex: 0 0 100%; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .day-track { transition: none; } }
+/* On paper both people's pages print, one after the other */
+@media print {
+  .day-pages { overflow: visible; }
+  .day-track { display: block; transform: none !important; transition: none !important; }
+  .day-page + .day-page { break-before: page; }
+}
